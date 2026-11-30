@@ -821,7 +821,6 @@ const PBI_WS={
  'PowerManager_Finance':[{name:'Advantech RBU Quarterly Financial Report_2023',no:1292}],
  'PowerManager_Procurement':[{name:'Region Procurement Scorecard',no:42707}]
 };
-const GUID_RE=/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i;
 let RDS=[
  {id:'rd1',name:'SCM Scorecard - Fulfillment(串PowerBI)',card:'Supply Chain Management',parent:'',owner:'',type:'Power BI Report',ws:'PowerManager_G07',pbi:'Fulfillment KPI',no:'1247',funcId:'',linkBy:'ReportNo',remark:'',status:'Enabled'},
  {id:'rd2',name:'Financial Report RBU Online Analysis',card:'Finance',parent:'Financial Report',owner:O3,type:'Power BI Report',ws:'PowerManager_Finance',pbi:'Advantech RBU Quarterly Financial Report_2023',no:'1292',funcId:'70E85C41-D041-40F8-A1B8-437FADF24E2E',linkBy:'FuncId',remark:'User requires the full eManager page (header + title), so Display Mode = Full Page.',status:'Enabled'},
@@ -829,8 +828,15 @@ let RDS=[
  {id:'rd4',name:'Monthly P&L Reports',card:'Finance',parent:'',owner:O3,type:'Standard',ws:'',pbi:'',no:'',funcId:'',linkBy:'ReportNo',remark:'',status:'Enabled'}
 ];
 let rdsSeq=RDS.length;
-function rdsLink(r){if(r.type!=='Power BI Report')return '';if(r.linkBy==='FuncId')return r.funcId&&GUID_RE.test(r.funcId)?PM_BASE+'EmbeddedReport?funcId='+r.funcId.toUpperCase():'';return /^\d+$/.test(String(r.no))?PM_BASE+'_PowerBIReport?reportNo='+r.no:''}
-function renderRds(){$('rdsRows').innerHTML=RDS.map(r=>{const pbi=r.type==='Power BI Report',url=rdsLink(r);return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.card)+'</td><td>'+esc(r.type)+'</td><td>'+(pbi?'<span class="rp-bd '+(r.linkBy==='FuncId'?'add':'')+'">'+(r.linkBy==='FuncId'?'Full Page':'Report Only')+'</span>':'<span class="muted">—</span>')+'</td><td class="'+(pbi&&r.linkBy!=='ReportNo'?'rds-dim':'')+'">'+esc(pbi?r.no:'—')+'</td><td class="rds-tag '+(pbi&&r.linkBy!=='FuncId'?'rds-dim':'')+'">'+esc(pbi&&r.funcId?r.funcId.toUpperCase():'—')+'</td><td><span class="rp-bd '+(r.status==='Enabled'?'ok':'')+'">'+esc(r.status)+'</span></td><td><button class="rp-sm" data-e="'+r.id+'">Edit</button> <button class="rp-sm danger" data-rds-delete="'+r.id+'">Delete</button>'+(url?' <button class="rp-sm" data-open="'+r.id+'">Open</button>':'')+'</td></tr>'}).join('');$('rdsRows').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>rdsDialog(b.dataset.e));$('rdsRows').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>window.open(rdsLink(RDS.find(x=>x.id===b.dataset.open)),'_blank','noopener'));
+function rdsLink(r){
+ if(r.type!=='Power BI Report')return '';
+ const result=rdsResolve(r);
+ if(result.err)return '';
+ return r.linkBy==='FuncId'
+  ?PM_BASE+'EmbeddedReport?funcId='+result.funcId
+  :PM_BASE+'_PowerBIReport?reportNo='+result.no;
+}
+function renderRds(){$('rdsRows').innerHTML=RDS.map(r=>{const pbi=r.type==='Power BI Report',url=rdsLink(r),funcId=pbi?rdsResolve(r).funcId:'';return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.card)+'</td><td>'+esc(r.type)+'</td><td>'+(pbi?'<span class="rp-bd '+(r.linkBy==='FuncId'?'add':'')+'">'+(r.linkBy==='FuncId'?'Full Page':'Report Only')+'</span>':'<span class="muted">—</span>')+'</td><td>'+esc(pbi?r.no:'—')+'</td><td class="rds-tag '+(pbi&&r.linkBy!=='FuncId'?'rds-dim':'')+'">'+esc(funcId||'—')+'</td><td><span class="rp-bd '+(r.status==='Enabled'?'ok':'')+'">'+esc(r.status)+'</span></td><td><button class="rp-sm" data-e="'+r.id+'">Edit</button> <button class="rp-sm danger" data-rds-delete="'+r.id+'">Delete</button>'+(url?' <button class="rp-sm" data-open="'+r.id+'">Open</button>':'')+'</td></tr>'}).join('');$('rdsRows').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>rdsDialog(b.dataset.e));$('rdsRows').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>window.open(rdsLink(RDS.find(x=>x.id===b.dataset.open)),'_blank','noopener'));
  $('rdsRows').querySelectorAll('[data-rds-delete]').forEach(button=>button.onclick=()=>{
   const row=RDS.find(r=>r.id===button.dataset.rdsDelete);
   askDialog('Delete Report Data','Delete '+row.name+' from the POC settings?','Delete',()=>{
@@ -840,37 +846,26 @@ function renderRds(){$('rdsRows').innerHTML=RDS.map(r=>{const pbi=r.type==='Powe
   });
  });
 }
-// Sample ScoreCard funcId ↔ Report No. mapping (replace with the real ScoreCard table once found)
+// Simulated ScoreCard data for this static POC.
 const FUNC_MAP=[
  {funcId:'70E85C41-D041-40F8-A1B8-437FADF24E2E',no:'1292',title:'Financial Report RBU Online Analysis'},
  {funcId:'813015B0-26BD-440E-B6EF-5D35B5BCC15D',no:'1292',title:'Financial Report RBU Online Analysis (2nd entry)'},
  {funcId:'5C2A7E10-3B4D-4F61-9A0E-1D2C3B4A5F60',no:'1247',title:'Fulfillment KPI'}
 ];
-function rdsResolve(c,pick){
- // returns {no,funcId,err,info,choices}
- const no=c.no,fid=c.funcId.toUpperCase(),res={no:'',funcId:'',err:'',info:'',choices:null};
- if(no&&!/^\d+$/.test(no))return Object.assign(res,{err:'Report No. must be a positive integer.'});
- if(fid&&!GUID_RE.test(fid))return Object.assign(res,{err:'Func ID must be a GUID (e.g. 70E85C41-D041-40F8-A1B8-437FADF24E2E).'});
- if(!no&&!fid)return Object.assign(res,{err:'Enter Report No. or Func ID.'});
- const byFid=fid?FUNC_MAP.find(m=>m.funcId===fid):null;
- if(no&&byFid&&byFid.no!==no)return Object.assign(res,{err:'Func ID '+fid+' belongs to Report No. '+byFid.no+', not '+no+'.'});
- if(c.linkBy==='FuncId'){ // Full Page needs a Func ID
-  if(fid){res.funcId=fid;res.no=no||(byFid?byFid.no:'');if(!no&&byFid)res.info='Report No. '+byFid.no+' found from Func ID.';if(!byFid)res.warn='Func ID not found in the ScoreCard mapping — click Open Test to confirm it opens the right report.';return res}
-  const list=FUNC_MAP.filter(m=>m.no===no);res.no=no;
-  if(!list.length)return Object.assign(res,{err:'No Full Page (Func ID) is set up in ScoreCard for Report No. '+no+'. Ask ScoreCard to create one, or choose Report Only.'});
-  if(list.length===1){res.funcId=list[0].funcId;res.info='Func ID found from Report No. '+no+'.';return res}
-  res.choices=list;const sel=list.find(m=>m.funcId===pick);
-  if(!sel)return Object.assign(res,{err:'Report No. '+no+' has '+list.length+' Func IDs in ScoreCard — select one.'});
-  res.funcId=sel.funcId;res.info='Func ID selected from '+list.length+' candidates for Report No. '+no+'.';return res}
- // Report Only needs a Report No.
- if(no){res.no=no;res.funcId=fid;return res}
- if(!byFid)return Object.assign(res,{err:'Func ID '+fid+' is not found in the ScoreCard mapping, so Report No. cannot be found. Enter Report No.'});
- res.no=byFid.no;res.funcId=fid;res.info='Report No. '+byFid.no+' found from Func ID.';return res;
+function rdsResolve({no,linkBy}){
+ no=String(no??'').trim();
+ if(!no)return {no,err:'Select a report or enter Report No.'};
+ if(!/^\d+$/.test(no)||!/[1-9]/.test(no))return {no,err:'Report No. must be a positive integer.'};
+ if(linkBy!=='FuncId')return {no,funcId:''};
+
+ const matches=FUNC_MAP.filter(entry=>entry.no===no);
+ if(!matches.length)return {no,err:'No Func ID found for Report No. '+no+' in the simulated ScoreCard mapping.'};
+ if(matches.length>1)return {no,err:'Report No. '+no+' has '+matches.length+' Func ID entries in the simulated ScoreCard mapping. Full Page requires exactly one match.'};
+ return {no,funcId:matches[0].funcId};
 }
 function rdsDialog(id){
  const r=id?RDS.find(x=>x.id===id):null;
  const d=Object.assign({name:'',card:CATALOG[0].name,parent:'',owner:'',type:'Power BI Report',ws:'',pbi:'',no:'',funcId:'',linkBy:'FuncId',remark:'',status:'Enabled'},r||{});
- let pick=d.funcId||'';
  const opt=(arr,v)=>arr.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('');
  const rad=(name,vals,v)=>'<div class="rds-radios">'+vals.map(([val,lab])=>'<label><input type="radio" name="'+name+'" value="'+val+'"'+(val===v?' checked':'')+'> '+lab+'</label>').join('')+'</div>';
  const body='<label class="rds-l">Report Name <span class="rds-req">*</span></label><input type="text" id="dName" maxlength="200" value="'+esc(d.name)+'">'
@@ -882,15 +877,12 @@ function rdsDialog(id){
  +'<label class="rds-l">Display Mode</label>'+rad('dLink',[['FuncId','Full Page'],['ReportNo','Report Only']],d.linkBy)
  +'<div class="rds-hint" style="margin-top:-6px"><b>Full Page</b>: eManager header and report title (recommended). <b>Report Only</b>: Power BI report without header; layout may shrink.</div>'
  +'<div class="rds-sub"><div class="rds-subt">Find Report No. (Optional)</div>'
- +'<label class="rds-l">Work Space (Optional)</label><select id="dWs"><option value="">-- Select --</option>'+opt(Object.keys(PBI_WS),d.ws)+'</select>'
- +'<label class="rds-l">Report Name (Optional)</label><select id="dPbiR"></select></div>'
- +'<div class="rds-subt">Report No. or Func ID <span class="rds-req">*</span> <span class="muted" style="font-weight:normal">— enter one; the other is found automatically</span></div>'
- +'<div class="rds-two"><div><label class="rds-l">Report No.</label><input type="text" id="dNo" value="'+esc(d.no)+'"></div>'
- +'<div><label class="rds-l">Func ID</label><input type="text" id="dFunc" placeholder="e.g. 70E85C41-D041-40F8-A1B8-437FADF24E2E" value="'+esc(d.funcId)+'"></div></div>'
- +'<div id="dPickWrap" class="hidden"><label class="rds-l">Select Func ID <span class="rds-req">*</span></label><select id="dPick"></select></div>'
- +'<div id="dResolve" class="rds-hint" style="margin:0 0 12px"></div>'
+ +'<label class="rds-l" for="dWs">Workspace (Optional)</label><select id="dWs"><option value="">-- Select --</option>'+opt(Object.keys(PBI_WS),d.ws)+'</select>'
+ +'<label class="rds-l" for="dPbiR">Report Name (Optional)</label><select id="dPbiR"></select></div>'
+ +'<label class="rds-l" for="dNo">Report No. <span class="rds-req">*</span></label><input type="text" inputmode="numeric" id="dNo" value="'+esc(d.no)+'">'
+ +'<div id="dResolve" class="rds-hint" role="status" style="margin:0 0 12px"></div>'
  +'<label class="rds-l">Generated Link</label><div class="rds-link"><code id="dUrl"></code><button class="rp-sm" id="dCopy">Copy</button><button class="rp-sm" id="dOpen">Open Test</button></div>'
- +'<div class="rds-hint" style="margin:0 0 10px">Func ID ↔ Report No. lookup uses sample ScoreCard mapping data in this POC.</div>'
+ +'<div class="rds-hint" style="margin:0 0 10px">POC simulation: Full Page uses sample Func ID mappings. No ScoreCard database is connected.</div>'
  +'</div><div id="dStd" class="notice">Standard / Custom report settings are not changed in this POC.</div>'
  +'<label class="rds-l">Remark (Optional)</label><textarea id="dRemark" rows="3">'+esc(d.remark)+'</textarea>'
  +'<label class="rds-l">Status</label><select id="dStatus">'+opt(['Enabled','Disabled'],d.status)+'</select>'
@@ -900,21 +892,26 @@ function rdsDialog(id){
  const val=n=>(w.querySelector('input[name="'+n+'"]:checked')||{}).value;
  const fillParent=()=>{const c=CATALOG.find(x=>x.name===$('dCard').value);const ps=(c?c.reports:[]).filter(isCategory).map(x=>x.name);$('dParent').innerHTML='<option value="">-- None --</option>'+ps.map(x=>'<option'+(x===d.parent?' selected':'')+'>'+esc(x)+'</option>').join('')};
  const fillPbi=keep=>{const list=PBI_WS[$('dWs').value]||[];const cur=keep?d.pbi:'';$('dPbiR').innerHTML='<option value="">-- Select --</option>'+list.map(x=>'<option'+(x.name===cur?' selected':'')+'>'+esc(x.name)+'</option>').join('')};
- const cur=()=>({type:val('dType'),linkBy:val('dLink'),no:$('dNo').value.trim(),funcId:$('dFunc').value.trim()});
+ const cur=()=>({type:val('dType'),linkBy:val('dLink'),no:$('dNo').value.trim()});
  let last={};
- const refresh=()=>{const c=cur(),pbi=c.type==='Power BI Report';$('dPbi').classList.toggle('hidden',!pbi);$('dStd').classList.toggle('hidden',pbi);if(!pbi)return;
-  const res=rdsResolve(c,pick);last=res;
-  $('dPickWrap').classList.toggle('hidden',!res.choices);
-  if(res.choices)$('dPick').innerHTML='<option value="">-- Select --</option>'+res.choices.map(m=>'<option value="'+m.funcId+'"'+(m.funcId===pick?' selected':'')+'>'+esc(m.funcId+'  ('+m.title+')')+'</option>').join('');
-  $('dResolve').innerHTML=res.err?'<span class="failed">'+esc(res.err)+'</span>':res.warn?'<span style="color:#7a5200;font-weight:bold">⚠ '+esc(res.warn)+'</span>':res.info?'<span class="success">✓ '+esc(res.info)+'</span>':'';
-  const url=res.err?'':rdsLink({type:'Power BI Report',linkBy:c.linkBy,no:res.no,funcId:res.funcId});
+ const refresh=()=>{const c=cur(),pbi=c.type==='Power BI Report';$('dPbi').classList.toggle('hidden',!pbi);$('dStd').classList.toggle('hidden',pbi);$('dErr').classList.add('hidden');if(!pbi)return;
+  const res=rdsResolve(c);last=res;
+  $('dResolve').textContent=c.no?res.err||'':'';
+  const url=rdsLink(c);
   $('dUrl').textContent=url||'—';$('dCopy').disabled=$('dOpen').disabled=!url};
  fillParent();fillPbi(true);refresh();
  $('dCard').onchange=()=>{d.parent='';fillParent()};
- $('dWs').onchange=()=>{fillPbi(false)};
- $('dPbiR').onchange=()=>{const x=(PBI_WS[$('dWs').value]||[]).find(y=>y.name===$('dPbiR').value);if(x){$('dNo').value=x.no;pick=''}refresh()};
- $('dNo').oninput=()=>{pick='';refresh()};$('dFunc').oninput=refresh;
- $('dPick').onchange=()=>{pick=$('dPick').value;refresh()};
+ $('dWs').onchange=()=>{fillPbi(false);$('dNo').value='';refresh()};
+ $('dPbiR').onchange=()=>{
+  const report=(PBI_WS[$('dWs').value]||[]).find(entry=>entry.name===$('dPbiR').value);
+  $('dNo').value=report?.no??'';
+  refresh();
+ };
+ $('dNo').oninput=()=>{
+  $('dWs').value='';
+  fillPbi(false);
+  refresh();
+ };
  w.querySelectorAll('input[name=dType],input[name=dLink]').forEach(i=>i.onchange=refresh);
  $('dCopy').onclick=()=>{const t=$('dUrl').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>notify('Link copied'),()=>notify('Copy failed — select the link and copy manually'))};
  $('dOpen').onclick=()=>window.open($('dUrl').textContent,'_blank','noopener');
