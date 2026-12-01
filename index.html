@@ -12,7 +12,7 @@
 .home-account{display:flex;align-items:center;gap:14px;font-size:12px;color:#172a4c}.home-account button{background:#fff;border:1px solid #2454b3;color:#2454b3;padding:6px 13px;font-weight:normal}.home-account .home-logout{border:0;color:#172a4c;padding:5px}.home-account button:hover{background:#eef4ff}.home-top{max-width:none;padding:0 26px;height:53px}.home-controls{justify-content:space-between}@media(max-width:650px){.home-top{padding:0 10px}.home-account{gap:5px;font-size:10px}.home-account button{padding:5px}.home-brand{font-size:13px}.home-brand strong{font-size:11px}}
 /* Report Access module */
 .small{font-size:12px}.rp-page{width:100%;max-width:none;margin:16px 0;padding:0 12px 70px;color:#172a4c;font-size:13px}
-.rp-picker-tools{margin-bottom:12px}.rp-picker-focus{scroll-margin-top:70px}.rp-picker-workspace{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}.rp-picker-workspace>*{min-width:0}.rp-picker-workspace .rp-mini{overflow-wrap:anywhere}.rp-picker-dialog{width:min(1220px,95vw);max-height:90vh;box-sizing:border-box;padding:16px;border:1px solid #c8d7eb;border-radius:8px;color:inherit}.rp-picker-dialog::backdrop{background:#13274370}@media(max-width:1000px){.rp-picker-workspace{grid-template-columns:minmax(0,1fr)}}
+.rp-picker-tools{margin-bottom:12px}.rp-picker-focus{scroll-margin-top:70px}.rp-picker-workspace{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}.rp-picker-workspace>*{min-width:0}.rp-picker-workspace .rp-mini{overflow-wrap:anywhere}.rp-picker-dialog{width:min(1220px,95vw);max-height:90vh;box-sizing:border-box;padding:16px;border:1px solid #c8d7eb;border-radius:8px;color:inherit}.rp-picker-dialog::backdrop{background:#13274370}.rp-picker-list-dialog{position:fixed;inset:0 auto 0 0;margin:0;width:min(520px,95vw);height:100%;max-height:none;border-radius:0 8px 8px 0}.rp-picker-list-dialog>button{display:block;margin-left:auto;margin-bottom:10px}@media(max-width:1000px){.rp-picker-workspace{grid-template-columns:minmax(0,1fr)}}
 
 .rp-viewas{display:inline-flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap}.rp-viewas select{height:28px;border:1px solid #cbd9f0;border-radius:3px;background:#fff;color:#172a4c}.rp-hright{display:flex;align-items:center;gap:16px}
 .rp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rp-fld{height:38px;border:1px solid #cbd9f0;border-radius:3px;padding:0 10px;background:#fff;color:#172a4c;min-width:220px}
@@ -505,7 +505,7 @@ function reportTagLegend(){
    '<span class="rp-legend-item">'+reportTag(key)+' '+esc(description)+'</span>').join('')+'</div>';
 }
 class Picker{
-constructor(o){Object.assign(this,{list:[],editing:null,queue:[],dims:{},on:{},ownedEdit:false,err:'',closed:{},kidsOpen:{},uq:{top:'',one:''},usel:{top:null,one:null},copyMsg:''},o);this.host=$(o.hostId);this.host.addEventListener('click',e=>this.click(e));this.host.addEventListener('change',e=>this.change(e));this.host.addEventListener('input',e=>{if(e.target.dataset.us){const k=e.target.dataset.us;this.uq[k]=e.target.value;this.usel[k]=null;this.err='';this.copyMsg='';this.host.querySelector('#ures-'+k).innerHTML=this.userResults(k);this.host.querySelector('[data-copybtn="'+k+'"]').disabled=true}})}
+constructor(o){Object.assign(this,{list:[],editing:null,queue:[],dims:{},on:{},ownedEdit:false,err:'',closed:{},kidsOpen:{},uq:{top:'',one:''},usel:{top:null,one:null},copyMsg:'',listOpen:false},o);this.host=$(o.hostId);this.host.addEventListener('click',e=>this.click(e));this.host.addEventListener('change',e=>this.change(e));this.host.addEventListener('input',e=>{if(e.target.dataset.us){const k=e.target.dataset.us;this.uq[k]=e.target.value;this.usel[k]=null;this.err='';this.copyMsg='';this.host.querySelector('#ures-'+k).innerHTML=this.userResults(k);this.host.querySelector('[data-copybtn="'+k+'"]').disabled=true}})}
 userResults(k){const q=this.uq[k].trim().toLowerCase();if(q.length<2||this.usel[k])return'';const hit=DIRECTORY.filter(u=>u.ad!==ME&&(u.ad.toLowerCase().includes(q)||u.email.includes(q)||u.dept.toLowerCase().includes(q)));if(!hit.length)return'<div class="rp-ures"><div class="rp-note">No matching users.</div></div>';return'<div class="rp-ures">'+hit.slice(0,10).map(u=>'<button class="rp-ui" data-a="upick" data-s="'+k+'" data-u="'+esc(u.ad)+'">'+esc(u.ad+' — '+u.email+' — '+u.dept)+'</button>').join('')+(hit.length>10?'<div class="rp-note">More than 10 matches. Keep typing to narrow the results.</div>':'')+'</div>'}
 userSearch(k,label,act){return'<div class="rp-row rp-us"><div class="rp-usbox"><input id="uq-'+k+'" class="rp-fld" style="width:100%" aria-label="Search user" autocomplete="off" placeholder="Type a name, email or AD account..." data-us="'+k+'" value="'+esc(this.uq[k])+'"><div id="ures-'+k+'">'+this.userResults(k)+'</div></div><button class="primary" data-a="'+act+'" data-copybtn="'+k+'"'+(this.usel[k]?'':' disabled')+'>'+label+'</button></div>'}
 st(r){const s=this.status(r),grp=mutualGroup(r).map(x=>x.id);if(this.list.some(x=>grp.includes(x.id))&&(s==='available'||s==='owned'))return'inlist';return s}
@@ -552,10 +552,12 @@ render(){
  const cards=[...this.host.querySelectorAll('.rp-cardh')];
  const keep=new Map(cards.map(header=>[header.textContent,header.nextElementSibling?.scrollTop||0]));
  const copy=this.allowCopy?this.copyPanel():'';
- this.host.innerHTML=copy+'<div class="rp-picker-tools"><button type="button" class="rp-sm" data-a="jump">Go to Selected Reports ('+this.list.length+')</button></div>'+
-  this.cards()+(this.editing
+ this.host.innerHTML=copy+'<div class="rp-picker-tools"><button type="button" class="rp-sm" data-a="open-list" aria-haspopup="dialog">Selected Reports ('+this.list.length+')</button></div>'+
+  this.cards()+this.listHtml()+(this.editing
    ?'<dialog class="rp-picker-dialog" aria-label="Dimension Access"><div class="rp-picker-workspace"><div>'+this.panel()+'</div>'+this.listHtml(false)+'</div></dialog>'
-   :this.listHtml())+(this.activity?.()||'');
+   :this.listOpen
+    ?'<dialog class="rp-picker-dialog rp-picker-list-dialog" aria-label="Selected Reports"><button type="button" class="rp-sm" data-a="close-list">Close</button>'+this.listHtml(false)+'</dialog>'
+    :'')+(this.activity?.()||'');
  bindLogRows(this.host);
  this.host.querySelectorAll('.rp-cardh').forEach(header=>{
   if(header.nextElementSibling)header.nextElementSibling.scrollTop=keep.get(header.textContent)||0;
@@ -564,23 +566,19 @@ render(){
  if(dialog){
   dialog.addEventListener('cancel',event=>{
    event.preventDefault();
-   this.editing=null;this.queue=[];this.err='';this.render();
+   if(this.editing){this.editing=null;this.queue=[];this.err=''}else this.listOpen=false;
+   this.render();
   });
   dialog.showModal();
-  dialog.querySelector('[data-editor] h2').focus({preventScroll:true});
-  if(this.editing===previousEditor)dialog.scrollTop=dialogScroll;
- }else if(previousDialog&&this.returnFocus){
-  const {action,id}=this.returnFocus;
+  dialog.querySelector(this.editing?'[data-editor] h2':'[data-picker-list] h2').focus({preventScroll:true});
+  if(previousDialog&&(this.editing||undefined)===previousEditor)dialog.scrollTop=dialogScroll;
+ }else if(previousDialog){
+  const {action,id}=this.returnFocus||{};
   const candidates=[...this.host.querySelectorAll('[data-id]')].filter(el=>el.dataset.id===id);
-  const target=candidates.find(el=>el.dataset.a===action&&!el.disabled)||candidates.find(el=>el.dataset.a==='draft')||this.host.querySelector('[data-a="jump"]');
+  const target=candidates.find(el=>el.dataset.a===action&&!el.disabled)||candidates.find(el=>el.dataset.a==='draft')||this.host.querySelector('[data-a="open-list"]');
   target?.focus({preventScroll:true});
   this.returnFocus=null;
  }
-}
-focusHeading(section){
- const heading=this.host.querySelector(section+' h2');
- heading.focus({preventScroll:true});
- heading.scrollIntoView({block:'start'});
 }
 copyPanel(){return'<div class="panel"><b style="display:block;margin-bottom:6px">Optional: Copy from User</b><div class="muted small" style="margin-bottom:10px">Request the same report access as a colleague. Reports you already have or cannot request are skipped.</div>'+this.userSearch('top','Copy All Reports','copyall')+(this.copyMsg?'<div class="notice" style="margin:12px 0 0">'+esc(this.copyMsg)+'</div>':'')+'</div>'}
 start(r,owned,preset){const base=preset||this.initialDims(r),d={},on={};r.dims.forEach(l=>{if(l.v){d[l.n]=(base[l.n]||[]).slice();on[l.n]=true}});Object.assign(this,{editing:r.id,dims:d,on,ownedEdit:!!owned,err:''});this.uq.one='';this.usel.one=null}
@@ -589,7 +587,7 @@ fromUser(r,user){const src=PERMS[user][r.id]||{},have=PERMS[ME][r.id],d={};r.dim
 toggleCat(c){const kids=c.kids||[],ids=kids.map(k=>k.id),avail=kids.filter(k=>this.st(k)==='available'&&!this.queue.includes(k.id)&&k.id!==this.editing);if(!avail.length){this.list=this.list.filter(x=>!ids.includes(x.id));this.queue=this.queue.filter(id=>!ids.includes(id));if(ids.includes(this.editing))this.editing=null;return}avail.filter(k=>!(needsDims(k)||k.shared==='fixed')).forEach(k=>this.list.push({id:k.id,dims:{},on:{},same:null,lines:linesFor(k,{},null)}));const p=avail.filter(k=>needsDims(k)||k.shared==='fixed').map(k=>k.id);if(this.editing)this.queue.push(...p);else if(p.length){this.queue.push(...p.slice(1));this.start(RMAP[p[0]],false)}}
 change(e){const t=e.target,a=t.dataset.a;if(!a)return;const r=RMAP[t.dataset.id];if(a==='chk'){if(this.editing===r.id){this.editing=null;this.err=''}else if(r.shared==='fixed'&&this.allowCopy)this.start(r,false);else if(r.shared!=='fixed'&&!needsDims(r))this.list.push({id:r.id,dims:{},on:{},same:null,lines:linesFor(r,{},null)});else this.start(r,false)}else if(a==='cat')this.toggleCat(r);else if(a==='layer'){const l=t.dataset.l,R=RMAP[this.editing];this.on[l]=t.checked;if(!t.checked&&!R.shared)this.dims[l]=[]}else if(a==='val'){const l=t.dataset.l,v=t.dataset.v,s=this.dims[l]||[];this.dims[l]=t.checked?s.concat([v]):s.filter(x=>x!==v);this.err='';return}this.render()}
 click(e){const t=e.target.closest('[data-a]');if(!t||t.matches('input'))return;const a=t.dataset.a,R=RMAP[t.dataset.id];
-if(a==='jump'){this.focusHeading('[data-picker-list]');return}else if(a==='card')this.closed[t.dataset.c]=!this.isClosed(t.dataset.c);else if(a==='exp')this.kidsOpen[R.id]=!(this.kidsOpen[R.id]!==undefined?this.kidsOpen[R.id]:!!R.open);else if(a==='detail'){openDetail(R,this);return}else if(a==='revoke'){revokePermission(R);return}else if(a==='owned')this.start(R,true);else if(a==='all'){this.dims[t.dataset.l]=RMAP[this.editing].dims.find(x=>x.n===t.dataset.l).v.slice();this.err=''}else if(a==='none')this.dims[t.dataset.l]=[];else if(a==='cancel'){const d=this.editing;this.editing=null;this.err='';this.advance(d)}
+if(a==='open-list'||a==='close-list'){this.listOpen=a==='open-list';this.render();return}else if(a==='card')this.closed[t.dataset.c]=!this.isClosed(t.dataset.c);else if(a==='exp')this.kidsOpen[R.id]=!(this.kidsOpen[R.id]!==undefined?this.kidsOpen[R.id]:!!R.open);else if(a==='detail'){openDetail(R,this);return}else if(a==='revoke'){revokePermission(R);return}else if(a==='owned')this.start(R,true);else if(a==='all'){this.dims[t.dataset.l]=RMAP[this.editing].dims.find(x=>x.n===t.dataset.l).v.slice();this.err=''}else if(a==='none')this.dims[t.dataset.l]=[];else if(a==='cancel'){const d=this.editing;this.editing=null;this.err='';this.advance(d)}
 else if(a==='confirm'){const r=RMAP[this.editing];if(r.shared!=='fixed'){const em=r.dims.filter(l=>l.v&&this.on[l.n]!==false&&!(this.dims[l.n]||[]).length);if(em.length){this.err='Select at least one value for: '+em.map(l=>l.n).join(', ');this.render();return}}this.list=this.list.filter(x=>x.id!==r.id).concat([{id:r.id,dims:this.dims,on:this.on,same:null,change:this.ownedEdit,lines:linesFor(r,this.dims,this.on)}]);this.editing=null;this.err='';this.advance(r.id)}
 else if(a==='upick'){const k=t.dataset.s;this.usel[k]=t.dataset.u;this.uq[k]=t.dataset.u;this.err=''}
 else if(a==='copyone'){const r=RMAP[this.editing],u=this.usel.one;if(!PERMS[u]||PERMS[u][r.id]===undefined){this.err='This user has no access to this report.';this.render();return}this.list=this.list.filter(x=>x.id!==r.id).concat([this.fromUser(r,u)]);this.editing=null;notify(r.name+' added: same as '+u);this.advance(r.id)}
