@@ -47,10 +47,7 @@
 .rds-link{display:flex;gap:8px;align-items:stretch;margin:0 0 6px}.rds-link code{flex:1;min-width:0;border:1px solid #d5e1f3;background:#fff;padding:8px 10px;overflow-wrap:anywhere;font-size:12px;color:#172a4c}
 #rds td.rds-tag{white-space:normal;overflow-wrap:anywhere;max-width:170px}#rds td:first-child{white-space:normal;min-width:200px}.rds-dim{opacity:.55}.rds-sub{border:1px dashed #cbd9f0;border-radius:4px;padding:10px 12px 0;margin:0 0 12px;background:#fff}.rds-subt{font-weight:bold;margin:4px 0 8px;color:#1c386d}.rds-two{display:grid;grid-template-columns:1fr 2fr;gap:12px}.rds-two input{margin-bottom:6px!important}.rds-tag{font-family:monospace;font-size:12px}
 /* Permission target controls share one position in both modes. */
-.pm-target-tabs{margin-bottom:20px}
-.pm-target-field{max-width:360px}
-.pm-target-field.hidden{display:none}
-.pm-target-field select{flex:1;min-width:0;width:100%}
+.pm-target-modes{display:flex;gap:16px;border:0;padding:0;margin:0 0 12px}.pm-target-modes legend{margin-bottom:6px;font-weight:bold}.pm-target-field{max-width:420px}.pm-target-field input{width:100%;box-sizing:border-box}.pm-target-results{display:grid;gap:4px;margin-top:6px;max-height:230px;overflow:auto}.pm-target-results button{text-align:left}.pm-target-selection{margin-top:8px}
 .log-filter-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
 .log-filter-tools .actions{margin:0}
 .log-date-shortcuts{display:flex;flex-wrap:wrap;gap:6px}
@@ -101,7 +98,7 @@
 <div class="actions"><button id="ereset">Reset</button><button class="primary" id="esearch">Search</button></div></div>
 <div class="table-wrap"><table><thead><tr><th>Task ID</th><th>Created Time</th><th>AD User</th><th>Report Name</th><th>Record Count</th><th title="Proposed POC field, pending confirmation">Retry From (Proposed)</th><th>Export Type</th><th>Source Module</th><th>Status</th><th>Completed Time</th><th>Action</th></tr></thead><tbody id="erows"></tbody></table></div><div class="foot"><span id="ecount"></span><span id="epager"></span></div></section>
 <section id="access" class="hidden"><div class="panel"><div class="access-tabs" id="acTabs"></div></div><div id="acBody"></div>
-<div id="perm" class="hidden"><div id="pmDeny" class="panel muted hidden">Switch View as to System Admin to manage permissions.</div><div id="pmWrap"><div class="panel"><div class="access-tabs pm-target-tabs"><button data-pm="person" aria-pressed="true">User</button><button data-pm="role" aria-pressed="false">Role</button></div><div id="pmPerson" class="rp-row pm-target-field"><label class="muted" for="pmUser">User</label><select id="pmUser" class="rp-fld"></select></div><div id="pmRole" class="rp-row pm-target-field hidden"><label class="muted" for="pmRoleSel">Role</label><select id="pmRoleSel" class="rp-fld"></select></div><div id="pmMembers" style="margin-top:10px"></div></div><div id="pmEmpty" class="panel muted"></div><div id="pmBody"></div></div></div></section>
+<div id="perm" class="hidden"><div id="pmDeny" class="panel muted hidden">Switch View as to System Admin to manage permissions.</div><div id="pmWrap"><div class="panel"><fieldset class="pm-target-modes"><legend>Manage Report Access For</legend><label><input type="radio" name="pmMode" value="person" checked> User</label><label><input type="radio" name="pmMode" value="role"> Role</label></fieldset><div class="pm-target-field"><label for="pmSearch">Search users</label><input type="search" id="pmSearch" class="rp-fld" autocomplete="off" aria-controls="pmResults"><div id="pmResults" class="pm-target-results"></div><div id="pmSelection" class="pm-target-selection muted" aria-live="polite"></div></div><div id="pmMembers" style="margin-top:10px"></div></div><div id="pmEmpty" class="panel muted"></div><div id="pmBody"></div></div></div></section>
 <section id="deleg" class="hidden"><div class="notice">Report Owners select and manage their own delegates from Approval Delegation. System Admin can view delegation settings only. Active delegations cover existing and new pending tasks; the first valid decision completes the stage.</div><div id="dgBody"></div></section>
 <section id="roles" class="hidden"><div id="rmBanner"></div><div class="request-toolbar"><button class="primary" id="rmCreate">Create Role</button></div><div class="table-wrap"><table><thead><tr><th>Role Name</th><th>Description</th><th>Members</th><th>Sync Status</th><th>Last Scheduled Sync (06:00)</th><th>Last Save Sync</th><th>Action</th></tr></thead><tbody id="rmRows"></tbody></table></div></section>
 <section id="rds" class="hidden"><div class="notice">Power BI reports have two <b>Display Modes</b>: <b>Full Page</b> (eManager header and report title, opened by Func ID via PowerManager <span class="rds-tag">EmbeddedReport</span>) and <b>Report Only</b> (Power BI report without header, opened by Report No. via PowerManager <span class="rds-tag">_PowerBIReport</span>; layout may shrink). Set it in Edit Report Data.</div><div class="request-toolbar"><button class="primary" id="rdsCreate">Create Report Data</button></div><div class="table-wrap"><table><thead><tr><th>Report Name</th><th>Card Name</th><th>Report Type</th><th>Display Mode</th><th>Report No.</th><th>Func ID</th><th>Status</th><th>Action</th></tr></thead><tbody id="rdsRows"></tbody></table></div></section><section id="placeholder" class="hidden"><div class="panel">This POC focuses on Administration. Other Settings pages are placeholders.</div></section></main></div>
@@ -1085,11 +1082,70 @@ const permPicker=new Picker({hostId:'pmBody',person:()=>A.pmMode==='person'?A.pm
  activityHtml((p,record)=>USER_PERMISSION_ACTIONS.includes(record.action)&&([p.targetUser,p.applicant].includes(A.pmUser)||p.affectedUsers?.includes(A.pmUser))):
  roleActivity(pmRole()),initialDims:r=>mutualInitialDims(r,A.pmMode==='role'?pmRole().perms:(PERMS[A.pmUser]||{})),ownDims:r=>A.pmMode==='role'?pmRole().perms[r.id]:(PERMS[A.pmUser]||{})[r.id],footer(){return'<div class="actions"><button class="primary" data-a="submit"'+(this.list.length?'':' disabled')+'>Confirm Grant</button></div>'},
 onSubmit(){const n=this.list.length;if(A.pmMode==='person'){const P=PERMS[A.pmUser]||(PERMS[A.pmUser]={});this.list.forEach(x=>{const before=P[x.id]??null;const changed=writeReportDims(P,RMAP[x.id],x.dims,true,A.pmUser);if(!changed.length)return;(GRANTS[A.pmUser]||(GRANTS[A.pmUser]={}))[x.id]={by:[],grant:clock(),direct:true};audit('PERMISSION_GRANT_USER',{operator:ADMIN,targetUser:A.pmUser,reportId:x.id,reportName:RMAP[x.id].name,before,after:P[x.id],notifiedOwners:RMAP[x.id].shared==='mutual'?reportOwners(changed):[],api:'simulated'},ADMIN)});this.list=[];this.render();notify(n+' report(s) granted to '+A.pmUser+' through API (simulated)');return}const role=pmRole();let removed=0;const affectedUsers=new Set();this.list.forEach(x=>{const before=role.perms[x.id]??null;const changed=writeReportDims(role.perms,RMAP[x.id],x.dims,true);audit('PERMISSION_GRANT_ROLE',{roleId:role.id,roleName:role.name,reportId:x.id,reportName:RMAP[x.id].name,before,after:x.dims,notifiedOwners:RMAP[x.id].shared==='mutual'?reportOwners(changed):[],api:'simulated'},ADMIN);changed.forEach(report=>role.members.forEach(u=>{const P=PERMS[u];if(!P||P[report.id]===undefined)return;const own=P[report.id];if(!Object.keys(own).length){delete P[report.id];removed++;affectedUsers.add(u);return}Object.keys(own).forEach(k=>{const keep=own[k].filter(v=>!(role.perms[report.id][k]||[]).includes(v));if(keep.length!==own[k].length)affectedUsers.add(u);removed+=own[k].length-keep.length;own[k]=keep;if(!keep.length)delete own[k]});if(!Object.keys(own).length)delete P[report.id]}));});if(removed)audit('PERMISSION_DEDUPE',{roleId:role.id,roleName:role.name,removedRecords:removed,affectedUsers:[...affectedUsers]},ADMIN);this.list=[];this.render();notify(n+' report(s) granted to role '+role.name+'; '+removed+' duplicate personal record(s) removed; members notified (simulated)')}});
-function renderPerm(){const adminOnly=A.role==='admin';$('pmDeny').classList.toggle('hidden',adminOnly);$('pmWrap').classList.toggle('hidden',!adminOnly);if(!adminOnly)return;document.querySelectorAll('[data-pm]').forEach(button=>{const active=button.dataset.pm===A.pmMode;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active))});$('pmPerson').classList.toggle('hidden',A.pmMode!=='person');$('pmRole').classList.toggle('hidden',A.pmMode!=='role');$('pmRoleSel').innerHTML='<option value="">Select a role</option>'+ROLES.map(r=>'<option value="'+r.id+'"'+(r.id===A.pmRole?' selected':'')+'>'+esc(r.name+' — '+r.desc)+'</option>').join('');const r=pmRole();$('pmMembers').innerHTML=A.pmMode==='role'&&r?'<details><summary>Role Members ('+r.members.length+')</summary><div class="rp-row" style="margin-top:8px">'+r.members.map(m=>'<span class="rp-bd">'+esc(m)+'</span>').join('')+'</div></details>':'';$('pmEmpty').classList.toggle('hidden',!!pmTarget());$('pmEmpty').textContent=A.pmMode==='person'?'Select a user to manage report access.':'Select a role to manage report access.';permPicker.render()}
-document.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{A.pmMode=b.dataset.pm;permPicker.list=[];permPicker.editing=null;permPicker.queue=[];renderPerm()});
-$('pmUser').innerHTML='<option value="">Select a user</option>'+PEOPLE.map(u=>'<option value="'+esc(u)+'">'+esc(u)+'</option>').join('');
-$('pmUser').onchange=e=>{A.pmUser=e.target.value;permPicker.list=[];permPicker.editing=null;permPicker.queue=[];renderPerm()};
-$('pmRoleSel').onchange=e=>{A.pmRole=e.target.value;permPicker.list=[];permPicker.editing=null;permPicker.queue=[];renderPerm()};
+function permissionTargets(mode,people,directory,roles){
+ if(mode==='role')return roles.map(role=>({id:role.id,label:role.name,terms:[role.name]}));
+ const known=new Map(directory.map(person=>[person.ad,person]));
+ return [...new Set([...people,...known.keys()])].map(ad=>{
+  const name=applicantName(ad);
+  const email=known.get(ad)?.email||ad.split('\\').pop()+'@example.com';
+  return {id:ad,label:name+' · '+ad+' · '+email,terms:[name,ad,email]};
+ });
+}
+function matchingPermissionTargets(targets,query){
+ const term=query.trim().toLowerCase();
+ return targets.filter(target=>target.terms.some(value=>value.toLowerCase().includes(term)));
+}
+const permissionModeInputs=[...document.querySelectorAll('input[name="pmMode"]')];
+function syncPermissionMode(){
+ permissionModeInputs.forEach(input=>input.checked=input.value===A.pmMode);
+}
+function resetPermissionDraft(){
+ permPicker.list=[];permPicker.editing=null;permPicker.queue=[];permPicker.listOpen=false;
+}
+function renderPermissionSearch(){
+ const input=$('pmSearch'), container=$('pmResults');
+ if(!input.value.trim()){container.innerHTML='';return}
+ const matches=matchingPermissionTargets(permissionTargets(A.pmMode,PEOPLE,DIRECTORY,ROLES),input.value);
+ container.innerHTML=matches.length?matches.map(target=>'<button type="button" class="rp-sm" data-permission-target="'+esc(target.id)+'">'+esc(target.label)+'</button>').join(''):'<div class="muted" role="status">No matches found.</div>';
+ container.querySelectorAll('[data-permission-target]').forEach(button=>button.onclick=()=>{
+  if(A.role!=='admin')return;
+  const key=A.pmMode==='person'?'pmUser':'pmRole';
+  if(A[key]!==button.dataset.permissionTarget)resetPermissionDraft();
+  A[key]=button.dataset.permissionTarget;
+  input.value='';renderPerm();input.focus();
+ });
+}
+function renderPerm(){
+ const adminOnly=A.role==='admin';
+ $('pmDeny').classList.toggle('hidden',adminOnly);$('pmWrap').classList.toggle('hidden',!adminOnly);
+ if(!adminOnly)return;
+ syncPermissionMode();
+ const userMode=A.pmMode==='person',search=$('pmSearch');
+ search.labels[0].textContent=userMode?'Search users':'Search roles';
+ search.placeholder=userMode?'Name, email, or AD account':'Role name';
+ const selected=permissionTargets(A.pmMode,PEOPLE,DIRECTORY,ROLES).find(target=>target.id===pmTarget());
+ $('pmSelection').textContent=selected?'Selected: '+selected.label:'';
+ const role=pmRole();
+ $('pmMembers').innerHTML=!userMode&&role?'<details><summary>Role Members ('+role.members.length+')</summary><div class="rp-row" style="margin-top:8px">'+role.members.map(member=>'<span class="rp-bd">'+esc(member)+'</span>').join('')+'</div></details>':'';
+ $('pmEmpty').classList.toggle('hidden',!!selected);
+ $('pmEmpty').textContent=userMode?'Select a user to manage report access.':'Select a role to manage report access.';
+ renderPermissionSearch();
+ permPicker.render();
+}
+permissionModeInputs.forEach(input=>input.onchange=()=>{
+ if(A.role!=='admin'||input.value===A.pmMode)return;
+ const next=input.value;
+ const switchMode=()=>{
+  A.pmMode=next;resetPermissionDraft();$('pmSearch').value='';renderPerm();
+  permissionModeInputs.find(option=>option.value===next)?.focus();
+ };
+ syncPermissionMode();
+ if(permPicker.list.length){
+  askDialog('Switch User or Role','This will clear the reports you have not submitted. Continue?','Switch',switchMode);
+ }else switchMode();
+});
+$('pmSearch').oninput=renderPermissionSearch;
+
 function renderRoles(){const fail=ROLES.some(r=>r.sync==='Failed');$('rmBanner').className=fail?'rp-err':'notice';$('rmBanner').textContent=fail?'Some roles failed to sync with the external system. IT has been notified by email (simulated).':'All roles are in sync with the external system.';$('rmRows').innerHTML=ROLES.map(r=>'<tr><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.desc)+'</td><td class="rp-wrap">'+(r.everyone?'<span class="rp-bd">All employees</span>':'')+r.members.slice(0,3).map(m=>'<span class="rp-bd">'+esc(m)+'</span> ').join('')+(r.members.length>3?'<span class="rp-bd" title="'+esc(r.members.join(', '))+'">+'+(r.members.length-3)+'</span>':'')+'</td><td><span class="rp-bd '+({OK:'ok',Failed:'bad',Syncing:'wait'}[r.sync])+'">'+r.sync+'</span></td><td>'+esc(r.pull)+'</td><td>'+esc(r.push)+'</td><td><button class="rp-sm" data-e="'+r.id+'">Edit</button> <button class="rp-sm" data-role-activity="'+r.id+'">Activity Log</button> <button class="rp-sm danger" data-del="'+r.id+'"'+(r.everyone?' disabled title="Built-in role"':'')+'>Delete</button></td></tr>').join('');$('rmRows').querySelectorAll('[data-role-activity]').forEach(button=>button.onclick=()=>{
  const role=ROLES.find(r=>r.id===button.dataset.roleActivity);
  const w=dlgHtml('Activity Log — '+role.name,roleActivity(role),'<button data-close-activity>Close</button>');
