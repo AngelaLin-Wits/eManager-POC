@@ -791,7 +791,7 @@ function renderReview(c){
   filter('applicant','Applicant',new Map(queue.map(item=>[item.applicant,applicantName(item.applicant)+' ('+item.applicant+')'])))+
   filter('report','Report',new Map(queue.map(item=>[item.reportId,item.report])))+'</div>'+
   (rows.length?'<div class="rp-row rp-review-bulk"><label>Batch comment (optional) <input type="text" data-bulk-note value="'+esc(A.bulkReviewNote)+'"></label>'+
-  '<button type="button" data-bulk="allow">Allow All Shown</button><button type="button" data-bulk="reject">Reject All Shown</button><button type="button" data-bulk="">Clear Shown Selections</button></div>':'')+'</div>';
+  '<button type="button" data-bulk="allow">Allow All Shown</button><button type="button" data-bulk="reject">Reject All Shown</button><button type="button" data-bulk="">Clear Shown Decisions and Comments</button></div>':'')+'</div>';
  const counts=selectedRows.length+' selected in this view'+(hiddenCount?' · '+hiddenCount+' selected outside this view':'');
  c.innerHTML=reviewer+(queue.length?controls:'')+(rows.length?'<div class="table-wrap"><table class="rp-review"><colgroup><col style="width:16%"><col style="width:12%"><col style="width:24%"><col style="width:20%"><col style="width:28%"></colgroup><thead><tr><th>Applicant Name</th><th>Apply Date</th><th>Report</th><th>Requested Access</th><th>Review</th></tr></thead><tbody>'+
  rows.map(item=>{
@@ -820,10 +820,15 @@ function renderReview(c){
  c.querySelectorAll('[data-bulk]').forEach(button=>button.onclick=()=>{
   const choice=button.dataset.bulk, note=A.bulkReviewNote.trim();
   rows.forEach(item=>{
+   if(!choice){
+    delete A.decisions[item.rid];
+    delete A.reviewNotes[item.rid];
+    return;
+   }
    A.decisions[item.rid]=choice;
-   if(choice&&note)A.reviewNotes[item.rid]=note;
+   if(note)A.reviewNotes[item.rid]=note;
   });
-  if(choice&&note)A.bulkReviewNote='';
+  if(!choice||note)A.bulkReviewNote='';
   A.revErr='';renderAccess();c.querySelector('[data-bulk="'+choice+'"]')?.focus();
  });
  c.querySelectorAll('[data-decision]').forEach(button=>button.onclick=()=>{
