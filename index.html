@@ -12,7 +12,7 @@
 .home-account{display:flex;align-items:center;gap:14px;font-size:12px;color:#172a4c}.home-account button{background:#fff;border:1px solid #2454b3;color:#2454b3;padding:6px 13px;font-weight:normal}.home-account .home-logout{border:0;color:#172a4c;padding:5px}.home-account button:hover{background:#eef4ff}.home-top{max-width:none;padding:0 26px;height:53px}.home-controls{justify-content:space-between}@media(max-width:650px){.home-top{padding:0 10px}.home-account{gap:5px;font-size:10px}.home-account button{padding:5px}.home-brand{font-size:13px}.home-brand strong{font-size:11px}}
 /* Report Access module */
 .small{font-size:12px}.rp-page{width:100%;max-width:none;margin:16px 0;padding:0 12px 70px;color:#172a4c;font-size:13px}
-.rp-picker-tools{margin-bottom:12px}.rp-picker-focus{scroll-margin-top:70px}
+.rp-picker-tools{margin-bottom:12px}.rp-picker-focus{scroll-margin-top:70px}.rp-picker-workspace{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}.rp-picker-workspace>*{min-width:0}.rp-picker-workspace .rp-mini{overflow-wrap:anywhere}@media(max-width:1000px){.rp-picker-workspace{grid-template-columns:minmax(0,1fr)}}
 
 .rp-viewas{display:inline-flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap}.rp-viewas select{height:28px;border:1px solid #cbd9f0;border-radius:3px;background:#fff;color:#172a4c}.rp-hright{display:flex;align-items:center;gap:16px}
 .rp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rp-fld{height:38px;border:1px solid #cbd9f0;border-radius:3px;padding:0 10px;background:#fff;color:#172a4c;min-width:220px}
@@ -546,7 +546,7 @@ render(){
  const keep=new Map(cards.map(header=>[header.textContent,header.nextElementSibling?.scrollTop||0]));
  const copy=this.allowCopy?this.copyPanel():'';
  this.host.innerHTML=copy+'<div class="rp-picker-tools"><button type="button" class="rp-sm" data-a="jump">Go to Selected Reports ('+this.list.length+')</button></div>'+
-  this.cards()+this.panel()+this.listHtml()+(this.activity?.()||'');
+  this.cards()+'<div class="rp-picker-workspace"><div>'+this.panel()+'</div>'+this.listHtml()+'</div>'+(this.activity?.()||'');
  bindLogRows(this.host);
  this.host.querySelectorAll('.rp-cardh').forEach(header=>{
   if(header.nextElementSibling)header.nextElementSibling.scrollTop=keep.get(header.textContent)||0;
