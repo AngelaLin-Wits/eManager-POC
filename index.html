@@ -1056,11 +1056,17 @@ const pmRole=()=>ROLES.find(r=>r.id===A.pmRole);
 function revokePermission(report){
  if(A.role!=='admin'||report.free)return;
  const role=A.pmMode==='role'?pmRole():null;
+ if(A.pmMode==='role'&&!role)return;
  const targetUser=A.pmUser;
  const permissions=role?role.perms:PERMS[targetUser];
  if(!permissions||permissions[report.id]===undefined)return;
- const target=role?role.name:targetUser;
- askDialog('Revoke Access','Revoke '+target+' access to '+report.name+'?','Revoke',()=>{
+ const remainingRoles=()=>[...new Set(rolesOf(targetUser,report.id).filter(entry=>!entry.excluded).map(entry=>entry.name))];
+ const sources=role?[]:remainingRoles();
+ const title=role?'Revoke Access':'Revoke Personal Access';
+ const message=role?'Revoke '+role.name+' access to '+report.name+'?':
+  'Revoke '+targetUser+'’s personal access to '+report.name+'? '+
+  (sources.length?'This user will still have access through: '+sources.join(', ')+'.':'This user will lose access to this report.');
+ askDialog(title,message,'Revoke',()=>{
   if(A.role!=='admin'||permissions[report.id]===undefined)return;
   const before=permissions[report.id];
   delete permissions[report.id];
@@ -1070,7 +1076,9 @@ function revokePermission(report){
    {...subject,reportId:report.id,reportName:report.name,before,after:null},ADMIN);
   permPicker.list=permPicker.list.filter(x=>x.id!==report.id);
   if(permPicker.editing===report.id)permPicker.editing=null;
-  renderPerm();notify('Access revoked');
+  renderPerm();
+  const kept=role?[]:remainingRoles();
+  notify(role?'Access revoked':kept.length?'Personal access revoked. Access remains through: '+kept.join(', ')+'.':'Personal access revoked.');
  });
 }
 const permPicker=new Picker({hostId:'pmBody',person:()=>A.pmMode==='person'?A.pmUser:'',allowCopy:false,showRoute:false,status(r){if(r.free)return'free';if(A.pmMode==='role')return pmRole().perms[r.id]!==undefined?'owned':r.owners.length?'available':'noowner';if(hasPendingAccessRequest(A.pmUser,r))return'pending';if((PERMS[A.pmUser]||{})[r.id]!==undefined)return'owned';if(roleOf(A.pmUser,r.id))return'role';return r.owners.length?'available':'noowner'},isReady:()=>!!pmTarget(),activity:()=>A.pmMode==='person'?
