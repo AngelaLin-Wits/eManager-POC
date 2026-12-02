@@ -23,6 +23,9 @@
 .rp-copy-row .rp-usbox{flex:1 1 200px}
 .rp-copy-row .rp-fld{min-width:0;height:32px}
 .rp-copy-feedback{margin:0}
+.rp-copy-context{margin:0;overflow-wrap:anywhere}
+.rp-copy-review .rp-line{margin-top:3px}
+.rp-copy-review .help-panel{margin:6px 0 0}
 .rp-copy-editor{margin-bottom:8px}
 .rp-toolbar-popover{position:fixed;inset:auto;margin:0;margin-top:4px;position-area:block-end span-inline-end;position-try-fallbacks:flip-inline,flip-block,flip-block flip-inline;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:10px;background:#fff;color:inherit;border:1px solid #cbd9f0;border-radius:6px;box-shadow:0 4px 12px #0002;overflow:auto}
 .rp-legend.rp-toolbar-popover{width:440px;margin:4px 0 0;position-area:block-end span-inline-start}
@@ -561,8 +564,17 @@ function reportTagLegend(id){
    '<span class="rp-legend-item">'+reportTag(key)+' '+esc(description)+'</span>').join('')+'</div>';
 }
 class Picker{
-constructor(o){Object.assign(this,{list:[],editing:null,queue:[],dims:{},on:{},ownedEdit:false,err:'',closed:{},kidsOpen:{},uq:{top:'',one:''},usel:{top:null,one:null},copyMsg:'',listOpen:false},o);this.host=$(o.hostId);this.host.addEventListener('click',e=>this.click(e));this.host.addEventListener('change',e=>this.change(e));this.host.addEventListener('input',e=>{if(e.target.dataset.us){const k=e.target.dataset.us;this.uq[k]=e.target.value;this.usel[k]=null;this.err='';this.copyMsg='';this.host.querySelector('#ures-'+k).innerHTML=this.userResults(k);this.host.querySelector('[data-copybtn="'+k+'"]').disabled=true}})}
-userResults(k){const q=this.uq[k].trim().toLowerCase();if(q.length<2||this.usel[k])return'';const hit=DIRECTORY.filter(u=>u.ad!==ME&&(u.ad.toLowerCase().includes(q)||u.email.includes(q)||u.dept.toLowerCase().includes(q)));if(!hit.length)return'<div class="rp-ures"><div class="rp-note">No matching users.</div></div>';return'<div class="rp-ures">'+hit.slice(0,10).map(u=>'<button class="rp-ui" data-a="upick" data-s="'+k+'" data-u="'+esc(u.ad)+'">'+esc(u.ad+' — '+u.email+' — '+u.dept)+'</button>').join('')+(hit.length>10?'<div class="rp-note">More than 10 matches. Keep typing to narrow the results.</div>':'')+'</div>'}
+constructor(o){Object.assign(this,{list:[],editing:null,queue:[],dims:{},on:{},ownedEdit:false,err:'',closed:{},kidsOpen:{},uq:{top:'',one:''},usel:{top:null,one:null},copyMsg:'',listOpen:false},o);this.host=$(o.hostId);this.host.addEventListener('click',e=>this.click(e));this.host.addEventListener('change',e=>this.change(e));this.host.addEventListener('input',e=>{if(e.target.dataset.us){const k=e.target.dataset.us;this.uq[k]=e.target.value;this.usel[k]=null;this.err='';this.copyMsg='';this.host.querySelector('#ures-'+k).innerHTML=this.userResults(k);this.host.querySelector('[data-copybtn="'+k+'"]').disabled=true;if(k==='top'&&this.grantCopy?.()){this.copyReview=null;this.host.querySelector('[data-copy-review]')?.remove();this.host.querySelector('[data-copy-source]').textContent='Select a source user'}}})}
+userResults(k){
+ if(this.grantCopy?.()){
+  const query=this.uq[k].trim();
+  if(query.length<2||this.usel[k])return '';
+  const matches=matchingPermissionTargets(permissionTargets('person',PEOPLE,DIRECTORY,ROLES),query).filter(user=>user.id!==this.person());
+  const buttons=matches.slice(0,10).map(user=>'<button class="rp-ui" data-a="upick" data-s="'+k+'" data-u="'+esc(user.id)+'">'+esc(user.label)+'</button>').join('');
+  return '<div class="rp-ures">'+(buttons||'<div class="rp-note">No matching users.</div>')+
+   (matches.length>10?'<div class="rp-note">More than 10 matches. Keep typing to narrow the results.</div>':'')+'</div>';
+ }
+ const q=this.uq[k].trim().toLowerCase();if(q.length<2||this.usel[k])return'';const hit=DIRECTORY.filter(u=>u.ad!==ME&&(u.ad.toLowerCase().includes(q)||u.email.includes(q)||u.dept.toLowerCase().includes(q)));if(!hit.length)return'<div class="rp-ures"><div class="rp-note">No matching users.</div></div>';return'<div class="rp-ures">'+hit.slice(0,10).map(u=>'<button class="rp-ui" data-a="upick" data-s="'+k+'" data-u="'+esc(u.ad)+'">'+esc(u.ad+' — '+u.email+' — '+u.dept)+'</button>').join('')+(hit.length>10?'<div class="rp-note">More than 10 matches. Keep typing to narrow the results.</div>':'')+'</div>'}
 userSearch(k,label,act){return'<div class="rp-row rp-us"><div class="rp-usbox"><input id="uq-'+k+'" class="rp-fld" style="width:100%" aria-label="Search user" autocomplete="off" placeholder="Type a name, email or AD account..." data-us="'+k+'" value="'+esc(this.uq[k])+'"><div id="ures-'+k+'">'+this.userResults(k)+'</div></div><button class="primary" data-a="'+act+'" data-copybtn="'+k+'"'+(this.usel[k]?'':' disabled')+'>'+label+'</button></div>'}
 st(r){const s=this.status(r),grp=mutualGroup(r).map(x=>x.id);if(this.list.some(x=>grp.includes(x.id))&&(s==='available'||s==='owned'))return'inlist';return s}
 badge(r,s){
@@ -613,7 +625,7 @@ panel(){const r=RMAP[this.editing];if(!r)return'';
 let h='<div class="panel rp-edit" data-editor="'+esc(r.id)+'"><h2 class="rp-picker-focus" tabindex="-1">Dimension Access — '+esc(r.name)+'</h2><div class="muted small" style="margin-bottom:10px">Report Owner: '+esc(r.owners.join(', ')||'Not assigned')+'</div>';if(this.queue.length)h+='<div class="notice">'+this.queue.length+' more report(s) in this category need dimension settings.</div>';if(this.allowCopy)h+=routeExplain(r,ME,this.list,'request');else h+=typeBlock(r,A.pmUser,this.list);if(this.allowCopy&&!this.ownedEdit)h+='<div class="rp-copy-row rp-copy-editor">'+this.copyControls('one','Copy','copyone','Search only if you want the same access as a colleague. Otherwise select the values below.')+'</div>';
 if(r.shared!=='fixed')r.dims.forEach((l,i)=>{const no=i+1;if(!l.v){h+='<div class="rp-dim"><b>Level '+no+': '+esc(l.n)+'</b> <span class="muted small">No permission required</span></div>';return}const on=this.on[l.n]!==false,sel=this.dims[l.n]||[];h+='<div class="rp-dim"><div class="rp-row" style="margin-bottom:8px"><input type="checkbox" aria-label="Enable '+esc(l.n)+'" data-a="layer" data-l="'+esc(l.n)+'"'+(on?' checked':'')+'><b>Level '+no+': '+esc(l.n)+'</b><button class="rp-sm" data-a="all" data-l="'+esc(l.n)+'"'+(on?'':' disabled')+'>Select All</button><button class="rp-sm" data-a="none" data-l="'+esc(l.n)+'"'+(on?'':' disabled')+'>Clear All</button></div><div class="rp-vals'+(on?'':' off')+'">'+l.v.map(v=>{const roles=this.roleValues(r,l.n,v);return '<label><input type="checkbox" data-a="val" data-l="'+esc(l.n)+'" data-v="'+esc(v)+'"'+(sel.includes(v)||roles.length?' checked':'')+(on&&!roles.length?'':' disabled')+'> '+esc(v)+(roles.length?' <span class="muted small">('+esc(roles.join(', '))+')</span>':'')+'</label>'}).join('')+'</div><div data-dim-summary="'+esc(l.n)+'">'+this.dimensionSummary(r,l.n)+'</div></div>'});
 if(this.err)h+='<div class="rp-err">'+esc(this.err)+'</div>';return h+'<div class="actions"><button data-a="cancel">Cancel</button><button class="primary" data-a="confirm">Add to List</button></div></div>'}
-listHtml(showSubmit=true){let h='<div class="panel" data-picker-list><h2 class="rp-picker-focus" tabindex="-1">'+this.listLabel+' ('+this.list.length+')</h2>';if(!this.list.length)h+='<div class="muted">No reports added yet.</div>';h+=this.list.map(x=>{const r=RMAP[x.id];return'<div class="rp-li"><div class="rp-lih"><b>'+esc(r.name)+'</b><div class="rp-row">'+(x.same?'':'<button class="rp-sm" data-a="edit" data-id="'+x.id+'">Edit</button>')+'<button class="rp-sm danger" data-a="remove" data-id="'+x.id+'">Remove</button></div></div>'+(this.showRoute?'<div class="muted small" style="margin-bottom:4px">'+esc(routeShort(r,ME,this.list))+'</div>':'')+(x.same?[x.same]:x.lines).map(l=>'<div class="rp-line">'+esc(l)+'</div>').join('')+'</div>'}).join('');return h+(showSubmit?this.footer():'')+'</div>'}
+listHtml(showSubmit=true){let h='<div class="panel" data-picker-list><h2 class="rp-picker-focus" tabindex="-1">'+this.listLabel+' ('+this.list.length+')</h2>';if(!this.list.length)h+='<div class="muted">No reports added yet.</div>';h+=this.list.map(x=>{const r=RMAP[x.id];return'<div class="rp-li"><div class="rp-lih"><b>'+esc(r.name)+'</b><div class="rp-row">'+(x.same?'':'<button class="rp-sm" data-a="edit" data-id="'+x.id+'">Edit</button>')+'<button class="rp-sm danger" data-a="remove" data-id="'+x.id+'">Remove</button></div></div>'+(this.showRoute?'<div class="muted small" style="margin-bottom:4px">'+esc(routeShort(r,ME,this.list))+'</div>':'')+(x.copiedFrom?'<div class="muted small">Copied from '+esc(x.copiedFrom)+'</div>':'')+(x.same?[x.same]:x.lines).map(l=>'<div class="rp-line">'+esc(l)+'</div>').join('')+'</div>'}).join('');return h+(showSubmit?this.footer():'')+'</div>'}
 isClosed(n){return this.closed[n]!==undefined?this.closed[n]:!!this.defaultClosed}
 render(){
  if(!this.isReady()){this.host.innerHTML='';return}
@@ -632,11 +644,15 @@ render(){
  }
  const cards=[...this.host.querySelectorAll('.rp-cardh')];
  const keep=new Map(cards.map(header=>[header.textContent,header.nextElementSibling?.scrollTop||0]));
- const copy=this.allowCopy?this.copyControls('top','Copy All Reports','copyall','Request the same report access as a colleague. Reports you already have or cannot request are skipped.'):'';
+ const grantCopy=this.grantCopy?.();
+ const copyDescription=grantCopy
+  ?'Add the source user’s personal report access to the Grant List. Review the proposed additions, then select Confirm Grant.'
+  :'Request the same report access as a colleague. Reports you already have or cannot request are skipped.';
+ const copy=this.allowCopy||grantCopy?this.copyControls('top','Copy All Reports','copyall',copyDescription):'';
  if(this.rolePerson!==this.person()){this.rolePerson=this.person();this.highlightedRole=''}
  this.host.innerHTML='<div class="rp-picker-toolbar">'+this.rolesBar()+
   '<div class="rp-copy-row">'+copy+'<button type="button" class="rp-sm rp-toolbar-end" data-a="open-list" aria-haspopup="dialog">'+this.listLabel+' ('+this.list.length+')</button></div>'+
-  (this.copyMsg?'<div class="notice rp-copy-feedback">'+esc(this.copyMsg)+'</div>':'')+'</div>'+
+  (grantCopy?this.grantCopyReview():(this.copyMsg?'<div class="notice rp-copy-feedback">'+esc(this.copyMsg)+'</div>':''))+'</div>'+
   this.cards()+this.listHtml()+(this.editing
    ?'<dialog class="rp-picker-dialog" aria-label="Dimension Access"><div class="rp-picker-workspace"><div>'+this.panel()+'</div>'+this.listHtml(false)+'</div></dialog>'
    :this.listOpen
@@ -679,6 +695,49 @@ copyControls(key,label,action,description){
   '<div id="'+id+'" class="rp-toolbar-popover rp-copy-help" popover="auto" role="region" aria-label="How Copy from User Works">'+esc(description)+'</div>'+
   this.userSearch(key,label,action);
 }
+grantCopyReview(){
+ const context='<p class="rp-copy-context"><b>Grant to:</b> '+esc(this.person())+' <b>Copy from:</b> <span data-copy-source>'+esc(this.usel.top||'Select a source user')+'</span></p>';
+ if(!this.copyReview)return context;
+ const {added,skipped,roles}=this.copyReview;
+ const details=roles.length?helpPanel('Source Role Access', '<div class="help-panel-body"><p>Role access is shown for reference. Manage role membership separately.</p>'+
+  roles.map(({name,report,dims})=>'<div class="rp-line"><b>'+esc(name)+'</b> · '+esc(report.name)+': '+esc(linesFor(report,dims,null).join(' · '))+'</div>').join('')+'</div>'):'';
+ return context+'<div class="rp-copy-review" data-copy-review><div class="notice rp-copy-feedback" role="status">Added '+added+' report(s) to the Grant List.'+
+  (skipped.length?'<div>Skipped reports</div>'+skipped.map(line=>'<div class="rp-line">'+esc(line)+'</div>').join(''):'')+'</div>'+details+'</div>';
+}
+copyForGrant(){
+ const source=this.usel.top,target=this.person();
+ if(!source||source===target)return;
+ const skipped=[],roles=[];
+ let added=0;
+ for(const report of Object.values(RMAP)){
+  const {id}=report;
+  if(report.free)continue;
+  for(const entry of inheritedRoles(source,report))roles.push({name:entry.name,report,dims:entry.role.perms[id]});
+ }
+ for(const [id,sourceDims] of Object.entries(PERMS[source]||{})){
+  const report=RMAP[id];
+  if(!report)continue;
+  const status=this.status(report);
+  const have=this.ownDims(report);
+  const remaining=unlockedDims(target,report,sourceDims);
+  const dims=Object.fromEntries(Object.entries(remaining).map(([level,values])=>[level,values.filter(value=>!(have?.[level]||[]).includes(value))]).filter(([,values])=>values.length));
+  let reason;
+  if(this.list.some(entry=>entry.id===id))reason='Already in the Grant List';
+  else if(status==='free')reason='Open to all';
+  else if(status==='pending')reason='Access request in progress';
+  else if(status==='noowner')reason='No owner assigned';
+  else if(needsDims(report)?!Object.keys(dims).length:have!==undefined||!!roleOf(target,id))reason='No additional access to grant';
+  if(reason){skipped.push(report.name+' — '+reason);continue}
+  const on=Object.fromEntries(report.dims.filter(level=>level.v).map(level=>[level.n,level.n in dims]));
+  this.list.push({id,dims,on,copiedFrom:source,lines:linesFor(report,dims,on)});
+  added++;
+ }
+ this.copyReview={added,skipped,roles};
+}
+editDraft(report,draft){
+ this.start(report,draft.change,draft.dims);
+ if(draft.copiedFrom){this.dims=structuredClone(draft.dims);this.on={...draft.on}}
+}
 start(r,owned,preset){const base=unlockedDims(this.person(),r,preset||this.initialDims(r)),d={},on={};r.dims.forEach(l=>{if(l.v){d[l.n]=(base[l.n]||[]).slice();on[l.n]=true}});Object.assign(this,{editing:r.id,dims:d,on,ownedEdit:!!owned,err:''});this.uq.one='';this.usel.one=null}
 advance(done){this.queue=this.queue.filter(id=>id!==done&&this.st(RMAP[id])==='available');if(this.queue.length){this.start(RMAP[this.queue.shift()],false)}else this.editing=null}
 fromUser(r,user){const src=PERMS[user][r.id]||{},have=PERMS[ME][r.id],d={};r.dims.forEach(l=>{if(l.v){const v=src[l.n]||[];d[l.n]=have?v.filter(x=>!(have[l.n]||[]).includes(x)):v.slice()}});return{id:r.id,dims:d,on:{},same:'Same as '+user,lines:linesFor(r,d,null)}}
@@ -691,8 +750,8 @@ if(a==='highlight-role'){this.highlightedRole=this.highlightedRole===t.dataset.r
 else if(a==='confirm'){const r=RMAP[this.editing];if(r.shared!=='fixed'){const personal=unlockedDims(this.person(),r,Object.fromEntries(Object.entries(this.dims).filter(([level])=>this.on[level]!==false)));
  const em=r.dims.filter(l=>l.v&&this.on[l.n]!==false&&!(personal[l.n]||[]).length&&!l.v.some(value=>this.roleValues(r,l.n,value).length));
  if(this.roleNames(r).length&&!Object.values(personal).some(values=>values.length)){this.err='Select at least one value for personal access.';this.render();return}
- this.dims=personal;if(em.length){this.err='Select at least one value for: '+em.map(l=>l.n).join(', ');this.render();return}}this.list=this.list.filter(x=>x.id!==r.id).concat([{id:r.id,dims:this.dims,on:this.on,same:null,change:this.ownedEdit,lines:linesFor(r,this.dims,this.on)}]);this.editing=null;this.err='';this.advance(r.id)}
-else if(a==='upick'){const k=t.dataset.s;this.usel[k]=t.dataset.u;this.uq[k]=t.dataset.u;this.err=''}
+ this.dims=personal;if(em.length){this.err='Select at least one value for: '+em.map(l=>l.n).join(', ');this.render();return}}const copiedFrom=this.list.find(entry=>entry.id===r.id)?.copiedFrom;this.list=this.list.filter(x=>x.id!==r.id).concat([{id:r.id,dims:this.dims,on:this.on,same:null,change:this.ownedEdit,copiedFrom,lines:linesFor(r,this.dims,this.on)}]);this.editing=null;this.err='';this.advance(r.id)}
+else if(a==='upick'){const k=t.dataset.s;this.usel[k]=t.dataset.u;this.uq[k]=t.dataset.u;this.err='';if(this.grantCopy?.())this.copyReview=null}
 else if(a==='copyone'){const r=RMAP[this.editing],u=this.usel.one;if(!PERMS[u]||PERMS[u][r.id]===undefined){this.err='This user has no access to this report.';this.render();return}this.list=this.list.filter(x=>x.id!==r.id).concat([this.fromUser(r,u)]);this.editing=null;notify(r.name+' added: same as '+u);this.advance(r.id)}
 else if(a==='draft'){
  const draft=this.list.find(entry=>entry.id===R.id);
@@ -700,10 +759,10 @@ else if(a==='draft'){
  const w=dlgHtml('Added Report', '<p>'+esc(R.name)+'</p>'+draft.lines.map(line=>'<div>'+esc(line)+'</div>').join(''),'<button class="primary" data-edit>Edit</button><button class="danger" data-remove>Remove</button><button data-no>Close</button>');
  w.querySelector('[data-no]').onclick=()=>w.remove();
  w.querySelector('[data-remove]').onclick=()=>{this.list=this.list.filter(entry=>entry!==draft);w.remove();this.render()};
- w.querySelector('[data-edit]').onclick=()=>{this.start(R,draft.change,draft.dims);w.remove();this.render()};
+ w.querySelector('[data-edit]').onclick=()=>{this.editDraft(R,draft);w.remove();this.render()};
  return;
 }
-else if(a==='copyall')this.copyAll();else if(a==='edit'){const x=this.list.find(y=>y.id===R.id);this.start(R,x.change,x.dims)}else if(a==='remove')this.list=this.list.filter(y=>y.id!==R.id);else if(a==='submit'){this.onSubmit();return}this.render()}
+else if(a==='copyall'){if(this.grantCopy?.())this.copyForGrant();else this.copyAll()}else if(a==='edit'){const x=this.list.find(y=>y.id===R.id);this.editDraft(R,x)}else if(a==='remove')this.list=this.list.filter(y=>y.id!==R.id);else if(a==='submit'){this.onSubmit();return}this.render()}
 copyAll(){const user=this.usel.top,src=PERMS[user]||{},add=[],sk={'already active':0,'from role':0,pending:0,'no access control':0,'no owner assigned':0};Object.keys(src).forEach(id=>{const r=RMAP[id],s=this.st(r);if(s==='owned'){const row=this.fromUser(r,user);if(Object.values(row.dims).some(v=>v.length))add.push(row);else sk['already active']++}else if(s==='role')sk['from role']++;else if(s==='pending')sk.pending++;else if(s==='free')sk['no access control']++;else if(s==='noowner')sk['no owner assigned']++;else add.push(this.fromUser(r,user))});const ids=add.map(a=>a.id);this.list=this.list.filter(x=>!ids.includes(x.id)).concat(add);this.editing=null;const parts=Object.entries(sk).filter(e=>e[1]).map(e=>e[1]+' '+e[0]);this.copyMsg=!Object.keys(src).length?user+' has no report access to copy.':'Added '+add.length+' report(s) from '+user+'.'+(parts.length?' Skipped: '+parts.join(', ')+'.':'')}
 }
 const stCls=t=>({Approved:'ok',Completed:'ok',Pending:'wait','Pending Approval':'wait','Pending Provisioning':'wait',Rejected:'bad',Failed:'bad','Provision Failed':'bad'}[t]||'');
@@ -1136,10 +1195,10 @@ function revokePermission(report){
   notify(role?'Access revoked':kept.length?'Personal access revoked. Access remains through: '+kept.join(', ')+'.':'Personal access revoked.');
  });
 }
-const permPicker=new Picker({hostId:'pmBody',listLabel:'Grant List',person:()=>A.pmMode==='person'?A.pmUser:'',allowCopy:false,showRoute:false,status(r){if(r.free)return'free';if(A.pmMode==='role')return pmRole().perms[r.id]!==undefined?'owned':r.owners.length?'available':'noowner';if(hasPendingAccessRequest(A.pmUser,r))return'pending';if((PERMS[A.pmUser]||{})[r.id]!==undefined)return'owned';if(roleOf(A.pmUser,r.id))return'role';return r.owners.length?'available':'noowner'},isReady:()=>!!pmTarget(),activity:()=>A.pmMode==='person'?
+const permPicker=new Picker({hostId:'pmBody',listLabel:'Grant List',grantCopy:()=>A.pmMode==='person'&&!!A.pmUser,person:()=>A.pmMode==='person'?A.pmUser:'',allowCopy:false,showRoute:false,status(r){if(r.free)return'free';if(A.pmMode==='role')return pmRole().perms[r.id]!==undefined?'owned':r.owners.length?'available':'noowner';if(hasPendingAccessRequest(A.pmUser,r))return'pending';if((PERMS[A.pmUser]||{})[r.id]!==undefined)return'owned';if(roleOf(A.pmUser,r.id))return'role';return r.owners.length?'available':'noowner'},isReady:()=>!!pmTarget(),activity:()=>A.pmMode==='person'?
  activityHtml((p,record)=>USER_PERMISSION_ACTIONS.includes(record.action)&&([p.targetUser,p.applicant].includes(A.pmUser)||p.affectedUsers?.includes(A.pmUser))):
  roleActivity(pmRole()),initialDims:r=>mutualInitialDims(r,A.pmMode==='role'?pmRole().perms:(PERMS[A.pmUser]||{})),ownDims:r=>A.pmMode==='role'?pmRole().perms[r.id]:(PERMS[A.pmUser]||{})[r.id],footer(){return'<div class="actions"><button class="primary" data-a="submit"'+(this.list.length?'':' disabled')+'>Confirm Grant</button></div>'},
-onSubmit(){const n=this.list.length;if(A.pmMode==='person'){const P=PERMS[A.pmUser]||(PERMS[A.pmUser]={});this.list.forEach(x=>{const before=P[x.id]??null;const changed=writeReportDims(P,RMAP[x.id],x.dims,true,A.pmUser);if(!changed.length)return;(GRANTS[A.pmUser]||(GRANTS[A.pmUser]={}))[x.id]={by:[],grant:clock(),direct:true};audit('PERMISSION_GRANT_USER',{operator:ADMIN,targetUser:A.pmUser,reportId:x.id,reportName:RMAP[x.id].name,before,after:P[x.id],notifiedOwners:RMAP[x.id].shared==='mutual'?reportOwners(changed):[],api:'simulated'},ADMIN)});this.list=[];this.render();notify(n+' report(s) granted to '+A.pmUser+' through API (simulated)');return}const role=pmRole();let removed=0;const affectedUsers=new Set();this.list.forEach(x=>{const before=role.perms[x.id]??null;const changed=writeReportDims(role.perms,RMAP[x.id],x.dims,true);audit('PERMISSION_GRANT_ROLE',{roleId:role.id,roleName:role.name,reportId:x.id,reportName:RMAP[x.id].name,before,after:x.dims,notifiedOwners:RMAP[x.id].shared==='mutual'?reportOwners(changed):[],api:'simulated'},ADMIN);changed.forEach(report=>role.members.forEach(u=>{const P=PERMS[u];if(!P||P[report.id]===undefined)return;const own=P[report.id];if(!Object.keys(own).length){delete P[report.id];removed++;affectedUsers.add(u);return}Object.keys(own).forEach(k=>{const keep=own[k].filter(v=>!(role.perms[report.id][k]||[]).includes(v));if(keep.length!==own[k].length)affectedUsers.add(u);removed+=own[k].length-keep.length;own[k]=keep;if(!keep.length)delete own[k]});if(!Object.keys(own).length)delete P[report.id]}));});if(removed)audit('PERMISSION_DEDUPE',{roleId:role.id,roleName:role.name,removedRecords:removed,affectedUsers:[...affectedUsers]},ADMIN);this.list=[];this.render();notify(n+' report(s) granted to role '+role.name+'; '+removed+' duplicate personal record(s) removed; members notified (simulated)')}});
+onSubmit(){const n=this.list.length;if(A.pmMode==='person'){const P=PERMS[A.pmUser]||(PERMS[A.pmUser]={});this.list.forEach(x=>{const before=P[x.id]??null;const changed=writeReportDims(P,RMAP[x.id],x.dims,!x.copiedFrom,A.pmUser);if(!changed.length)return;(GRANTS[A.pmUser]||(GRANTS[A.pmUser]={}))[x.id]={by:[],grant:clock(),direct:true};audit('PERMISSION_GRANT_USER',{operator:ADMIN,targetUser:A.pmUser,reportId:x.id,reportName:RMAP[x.id].name,before,after:P[x.id],...(x.copiedFrom?{copiedFrom:x.copiedFrom}:{}),notifiedOwners:RMAP[x.id].shared==='mutual'?reportOwners(changed):[],api:'simulated'},ADMIN)});resetPermissionDraft();this.render();notify(n+' report(s) granted to '+A.pmUser+' through API (simulated)');return}const role=pmRole();let removed=0;const affectedUsers=new Set();this.list.forEach(x=>{const before=role.perms[x.id]??null;const changed=writeReportDims(role.perms,RMAP[x.id],x.dims,true);audit('PERMISSION_GRANT_ROLE',{roleId:role.id,roleName:role.name,reportId:x.id,reportName:RMAP[x.id].name,before,after:x.dims,notifiedOwners:RMAP[x.id].shared==='mutual'?reportOwners(changed):[],api:'simulated'},ADMIN);changed.forEach(report=>role.members.forEach(u=>{const P=PERMS[u];if(!P||P[report.id]===undefined)return;const own=P[report.id];if(!Object.keys(own).length){delete P[report.id];removed++;affectedUsers.add(u);return}Object.keys(own).forEach(k=>{const keep=own[k].filter(v=>!(role.perms[report.id][k]||[]).includes(v));if(keep.length!==own[k].length)affectedUsers.add(u);removed+=own[k].length-keep.length;own[k]=keep;if(!keep.length)delete own[k]});if(!Object.keys(own).length)delete P[report.id]}));});if(removed)audit('PERMISSION_DEDUPE',{roleId:role.id,roleName:role.name,removedRecords:removed,affectedUsers:[...affectedUsers]},ADMIN);this.list=[];this.render();notify(n+' report(s) granted to role '+role.name+'; '+removed+' duplicate personal record(s) removed; members notified (simulated)')}});
 function permissionTargets(mode,people,directory,roles){
  if(mode==='role')return roles.map(role=>({id:role.id,label:role.name,terms:[role.name]}));
  const known=new Map(directory.map(person=>[person.ad,person]));
@@ -1159,6 +1218,7 @@ function syncPermissionMode(){
 }
 function resetPermissionDraft(){
  permPicker.list=[];permPicker.editing=null;permPicker.queue=[];permPicker.listOpen=false;
+ permPicker.uq.top='';permPicker.usel.top=null;permPicker.copyReview=null;
 }
 function renderPermissionSearch(){
  const input=$('pmSearch'), container=$('pmResults');
