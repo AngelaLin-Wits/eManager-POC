@@ -33,7 +33,11 @@
 .rp-copy-help-trigger{border-radius:50%;width:22px;height:22px;padding:0}
 @media(max-width:480px){
  .rp-toolbar-popover,.rp-legend.rp-toolbar-popover{position-area:none;inset:auto 8px;top:anchor(bottom);width:auto;position-try-fallbacks:flip-block}
-}.rp-picker-focus{scroll-margin-top:70px}.rp-picker-workspace{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}.rp-picker-workspace>*{min-width:0}.rp-picker-workspace .rp-mini{overflow-wrap:anywhere}.rp-picker-dialog{width:min(1220px,95vw);max-height:90vh;box-sizing:border-box;padding:16px;border:1px solid #c8d7eb;border-radius:8px;color:inherit}.rp-picker-dialog::backdrop{background:#13274370}.rp-picker-list-dialog{position:fixed;inset:0 auto 0 0;margin:0;width:min(520px,95vw);height:100%;max-height:none;border-radius:0 8px 8px 0}.rp-picker-list-dialog>button{display:block;margin-left:auto;margin-bottom:10px}@media(max-width:1000px){.rp-picker-workspace{grid-template-columns:minmax(0,1fr)}}
+}.rp-picker-focus{scroll-margin-top:70px}.rp-picker-workspace{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}.rp-picker-workspace>*{min-width:0}.rp-picker-workspace .rp-mini{overflow-wrap:anywhere}.rp-picker-dialog{width:min(1220px,95vw);max-height:90vh;box-sizing:border-box;padding:16px;border:1px solid #c8d7eb;border-radius:8px;color:inherit}.rp-picker-dialog::backdrop{background:#13274370}.rp-picker-list-dialog{position:fixed;inset:0 auto 0 0;margin:0;width:min(520px,95vw);height:100%;max-height:none;border-radius:0 8px 8px 0}.rp-picker-list-dialog>button,.rp-picker-list-content>button{display:block;margin-left:auto;margin-bottom:10px}
+.rp-picker-list-dialog.rp-request-list[open]{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.rp-picker-list-content{flex:1;min-height:0;overflow:auto;padding:16px}
+.rp-request-list>.actions{flex:none;margin:0;padding:12px 16px;border-top:1px solid #e3e9f4;background:#fff}
+@media(max-width:1000px){.rp-picker-workspace{grid-template-columns:minmax(0,1fr)}}
 
 .rp-viewas{display:inline-flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap}.rp-viewas select{height:28px;border:1px solid #cbd9f0;border-radius:3px;background:#fff;color:#172a4c}.rp-hright{display:flex;align-items:center;gap:16px}
 .rp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rp-fld{height:38px;border:1px solid #cbd9f0;border-radius:3px;padding:0 10px;background:#fff;color:#172a4c;min-width:220px}
@@ -636,7 +640,7 @@ render(){
   this.cards()+this.listHtml()+(this.editing
    ?'<dialog class="rp-picker-dialog" aria-label="Dimension Access"><div class="rp-picker-workspace"><div>'+this.panel()+'</div>'+this.listHtml(false)+'</div></dialog>'
    :this.listOpen
-    ?'<dialog class="rp-picker-dialog rp-picker-list-dialog" aria-label="'+this.listLabel+'"><button type="button" class="rp-sm" data-a="close-list">Close</button>'+this.listHtml(false)+'</dialog>'
+    ?this.listDialog()
     :'')+(this.activity?.()||'');
  this.host.querySelectorAll('.help-panel').forEach(panel=>{
   panel.open=openHelp.has(helpKey(panel));
@@ -662,6 +666,12 @@ render(){
   target?.focus({preventScroll:true});
   this.returnFocus=null;
  }
+}
+listDialog(){
+ const close='<button type="button" class="rp-sm" data-a="close-list">Close</button>';
+ const content=close+this.listHtml(false);
+ const drawer=this.allowCopy?'<div class="rp-picker-list-content">'+content+'</div>'+this.footer():content;
+ return '<dialog class="rp-picker-dialog rp-picker-list-dialog'+(this.allowCopy?' rp-request-list':'')+'" aria-label="'+this.listLabel+'">'+drawer+'</dialog>';
 }
 copyControls(key,label,action,description){
  const id=this.host.id+'-copy-help-'+key;
@@ -700,7 +710,7 @@ const stCls=t=>({Approved:'ok',Completed:'ok',Pending:'wait','Pending Approval':
 const stBadge=t=>'<span class="rp-bd '+stCls(t)+'">'+esc(t)+'</span>';
 function stepsHtml(i){const g=i.status==='Completed'?'Completed':i.status==='Provision Failed'?'Failed':i.status==='Pending Provisioning'?'Pending':['Rejected','Withdrawn'].includes(i.status)?'Not required':'Not started';return'<div class="rp-steps">'+i.approvals.map(a=>'<div class="rp-step"><b>Owner Review</b><span class="muted small">'+esc(apprName(a,i))+'</span>'+(a.why?'<span class="small">'+esc(a.why)+'</span>':'')+'<span>'+stBadge(a.status)+' <span class="muted small">'+esc(a.time)+'</span></span>'+(a.note?'<span class="small">Comment: '+esc(a.note)+'</span>':'')+'</div>').join('')+'<div class="rp-step"><b>Grant Access</b><span class="muted small">'+esc(i.grantOperator||'System')+'</span><span>'+stBadge(g)+' <span class="muted small">'+esc(i.grantTime)+'</span></span></div></div>'}
 const requestPicker=new Picker({hostId:'rqBody',listLabel:'Selected Reports',person:()=>ME,allowCopy:true,showRoute:true,status:applicantStatus,isReady:()=>true,initialDims:r=>mutualInitialDims(r,PERMS[ME]),ownDims:r=>PERMS[ME][r.id],footer(){return'<div class="actions"><button class="primary" data-a="submit"'+(this.list.length?'':' disabled')+'>Submit Request</button></div>'},
-onSubmit(){const date=clock().slice(0,10),reqId='RA-'+today.replaceAll('-','')+'-'+String(++A.seq);this.list.forEach(x=>{const r=RMAP[x.id];const route=approvalRoute(r);ITEMS.unshift({rid:'n'+(++A.seq),reqId,reportId:r.id,report:r.name,applicant:ME,date,same:x.same,lines:x.lines,dims:x.dims,change:!!x.change,status:route.length?'Pending Approval':'Pending Provisioning',approvals:route.map(a=>({owner:a.owner,rid:a.rid,why:a.why,status:'Pending',time:''})),grantTime:''});audit('ACCESS_REQUEST_SUBMIT',{requestId:reqId,reportId:r.id,reportName:r.name,applicant:ME,dimensions:x.dims,copiedFrom:x.same?x.same.replace('Same as ',''):null},ME,'Frontend');if(!route.length)provisionAccess(ITEMS[0])});this.list=[];this.copyMsg='';A.reqTab='my';renderRequest();updateTrack();notify('Request submitted to report owners')}});
+onSubmit(){const date=clock().slice(0,10),reqId='RA-'+today.replaceAll('-','')+'-'+String(++A.seq);this.list.forEach(x=>{const r=RMAP[x.id];const route=approvalRoute(r);ITEMS.unshift({rid:'n'+(++A.seq),reqId,reportId:r.id,report:r.name,applicant:ME,date,same:x.same,lines:x.lines,dims:x.dims,change:!!x.change,status:route.length?'Pending Approval':'Pending Provisioning',approvals:route.map(a=>({owner:a.owner,rid:a.rid,why:a.why,status:'Pending',time:''})),grantTime:''});audit('ACCESS_REQUEST_SUBMIT',{requestId:reqId,reportId:r.id,reportName:r.name,applicant:ME,dimensions:x.dims,copiedFrom:x.same?x.same.replace('Same as ',''):null},ME,'Frontend');if(!route.length)provisionAccess(ITEMS[0])});const drawer=this.host.querySelector('.rp-request-list[open]');this.listOpen=false;drawer?.close();this.list=[];this.copyMsg='';A.reqTab='my';renderRequest();if(drawer)document.querySelector('[data-rq="my"]').focus();updateTrack();notify('Request submitted to report owners')}});
 /* Demo preset: a few reports are already selected when the page opens. */
 requestPicker.list=[['Sales by Product (2027)',{}],['TTM Dashboard',{}],['SCM Scorecard - Fulfillment',{SBU:['SBU-A']}]].map(([n,d])=>{const r=Object.values(RMAP).find(x=>x.name===n);return{id:r.id,dims:d,on:{},same:null,lines:linesFor(r,d,null)}});
 function renderRequest(){document.querySelectorAll('[data-rq]').forEach(b=>b.classList.toggle('selected',b.dataset.rq===A.reqTab));$('rqBody').classList.toggle('hidden',A.reqTab!=='request');$('rqMy').classList.toggle('hidden',A.reqTab!=='my');if(A.reqTab==='request')requestPicker.render();else renderMy()}
