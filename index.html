@@ -569,7 +569,7 @@ function reportTagLegend(id){
    '<span class="rp-legend-item">'+reportTag(key)+' '+esc(description)+'</span>').join('')+'</div>';
 }
 class Picker{
-constructor(o){Object.assign(this,{list:[],editing:null,queue:[],dims:{},on:{},ownedEdit:false,err:'',closed:{},kidsOpen:{},uq:{top:'',one:''},usel:{top:null,one:null},copyMsg:'',listOpen:false},o);this.host=$(o.hostId);this.host.addEventListener('click',e=>this.click(e));this.host.addEventListener('change',e=>this.change(e));this.host.addEventListener('input',e=>{if(e.target.dataset.us){const k=e.target.dataset.us;this.uq[k]=e.target.value;this.usel[k]=null;this.err='';this.copyMsg='';this.host.querySelector('#ures-'+k).innerHTML=this.userResults(k);this.host.querySelector('[data-copybtn="'+k+'"]').disabled=true;if(k==='top'&&this.grantCopy?.()){this.copyReview=null;this.host.querySelector('[data-copy-review]')?.remove();this.host.querySelector('[data-copy-source]').textContent='Select a source user'}}})}
+constructor(o){Object.assign(this,{list:[],editing:null,queue:[],dims:{},on:{},ownedEdit:false,err:'',closed:{},kidsOpen:{},uq:{top:'',one:''},usel:{top:null,one:null},requestCopyResult:null,listOpen:false},o);this.host=$(o.hostId);this.host.addEventListener('click',e=>this.click(e));this.host.addEventListener('change',e=>this.change(e));this.host.addEventListener('input',e=>{if(e.target.dataset.us){const k=e.target.dataset.us;this.uq[k]=e.target.value;this.usel[k]=null;this.err='';this.host.querySelector('#ures-'+k).innerHTML=this.userResults(k);this.host.querySelector('[data-copybtn="'+k+'"]').disabled=true;if(k==='top'){this.requestCopyResult=null;this.host.querySelector('[data-request-copy-result]')?.remove();if(this.grantCopy?.()){this.copyReview=null;this.host.querySelector('[data-copy-review]')?.remove();this.host.querySelector('[data-copy-source]').textContent='Select a source user'}}}})}
 userResults(k){
  if(this.grantCopy?.()){
   const query=this.uq[k].trim();
@@ -630,7 +630,7 @@ panel(){const r=RMAP[this.editing];if(!r)return'';
 let h='<div class="panel rp-edit" data-editor="'+esc(r.id)+'"><h2 class="rp-picker-focus" tabindex="-1">Dimension Access — '+esc(r.name)+'</h2><div class="muted small" style="margin-bottom:10px">Report Owner: '+esc(r.owners.join(', ')||'Not assigned')+'</div>';if(this.queue.length)h+='<div class="notice">'+this.queue.length+' more report(s) in this category need dimension settings.</div>';if(this.allowCopy)h+=routeExplain(r,ME,this.list,'request');else h+=typeBlock(r,A.pmUser,this.list);if(this.allowCopy&&!this.ownedEdit)h+='<div class="rp-copy-row rp-copy-editor">'+this.copyControls('one','Copy','copyone','Search only if you want the same access as a colleague. Otherwise select the values below.')+'</div>';
 if(r.shared!=='fixed')r.dims.forEach((l,i)=>{const no=i+1;if(!l.v){h+='<div class="rp-dim"><b>Level '+no+': '+esc(l.n)+'</b> <span class="muted small">No permission required</span></div>';return}const on=this.on[l.n]!==false,sel=this.dims[l.n]||[];h+='<div class="rp-dim"><div class="rp-row" style="margin-bottom:8px"><input type="checkbox" aria-label="Enable '+esc(l.n)+'" data-a="layer" data-l="'+esc(l.n)+'"'+(on?' checked':'')+'><b>Level '+no+': '+esc(l.n)+'</b><button class="rp-sm" data-a="all" data-l="'+esc(l.n)+'"'+(on?'':' disabled')+'>Select All</button><button class="rp-sm" data-a="none" data-l="'+esc(l.n)+'"'+(on?'':' disabled')+'>Clear All</button></div><div class="rp-vals'+(on?'':' off')+'">'+l.v.map(v=>{const roles=this.roleValues(r,l.n,v);return '<label><input type="checkbox" data-a="val" data-l="'+esc(l.n)+'" data-v="'+esc(v)+'"'+(sel.includes(v)||roles.length?' checked':'')+(on&&!roles.length?'':' disabled')+'> '+esc(v)+(roles.length?' <span class="muted small">('+esc(roles.join(', '))+')</span>':'')+'</label>'}).join('')+'</div><div data-dim-summary="'+esc(l.n)+'">'+this.dimensionSummary(r,l.n)+'</div></div>'});
 if(this.err)h+='<div class="rp-err">'+esc(this.err)+'</div>';return h+'<div class="actions"><button data-a="cancel">Cancel</button><button class="primary" data-a="confirm">Add to List</button></div></div>'}
-listHtml(showSubmit=true){let h='<div class="panel" data-picker-list><h2 class="rp-picker-focus" tabindex="-1">'+this.listLabel+' ('+this.list.length+')</h2>';if(!this.list.length)h+='<div class="muted">No reports added yet.</div>';h+=this.list.map(x=>{const r=RMAP[x.id];return'<div class="rp-li"><div class="rp-lih"><b>'+esc(r.name)+'</b><div class="rp-row">'+(x.same?'':'<button class="rp-sm" data-a="edit" data-id="'+x.id+'">Edit</button>')+'<button class="rp-sm danger" data-a="remove" data-id="'+x.id+'">Remove</button></div></div>'+(this.showRoute?'<div class="muted small" style="margin-bottom:4px">'+esc(routeShort(r,ME,this.list))+'</div>':'')+(x.copiedFrom?'<div class="muted small">Copied from '+esc(x.copiedFrom)+'</div>':'')+(x.same?[x.same]:x.lines).map(l=>'<div class="rp-line">'+esc(l)+'</div>').join('')+'</div>'}).join('');return h+(showSubmit?this.footer():'')+'</div>'}
+listHtml(showSubmit=true){let h='<div class="panel" data-picker-list><h2 class="rp-picker-focus" tabindex="-1">'+this.listLabel+' ('+this.list.length+')</h2>';if(!this.list.length)h+='<div class="muted">No reports added yet.</div>';h+=this.list.map(x=>{const r=RMAP[x.id];return'<div class="rp-li"><div class="rp-lih"><b>'+esc(r.name)+'</b><div class="rp-row">'+'<button class="rp-sm" data-a="edit" data-id="'+x.id+'">Edit</button>'+'<button class="rp-sm danger" data-a="remove" data-id="'+x.id+'">Remove</button></div></div>'+(this.showRoute?'<div class="muted small" style="margin-bottom:4px">'+esc(routeShort(r,ME,this.list))+'</div>':'')+(x.copiedFrom?'<div class="muted small">Copied from '+esc(x.copiedFrom)+'</div>':'')+x.lines.map(l=>'<div class="rp-line">'+esc(l)+'</div>').join('')+'</div>'}).join('');return h+(showSubmit?this.footer():'')+'</div>'}
 isClosed(n){return this.closed[n]!==undefined?this.closed[n]:!!this.defaultClosed}
 render(){
  if(!this.isReady()){this.host.innerHTML='';return}
@@ -657,7 +657,7 @@ render(){
  if(this.rolePerson!==this.person()){this.rolePerson=this.person();this.highlightedRole=''}
  this.host.innerHTML='<div class="rp-picker-toolbar">'+this.rolesBar()+
   '<div class="rp-copy-row">'+copy+'<button type="button" class="rp-sm rp-toolbar-end" data-a="open-list" aria-haspopup="dialog">'+this.listLabel+' ('+this.list.length+')</button></div>'+
-  (grantCopy?this.grantCopyReview():(this.copyMsg?'<div class="notice rp-copy-feedback">'+esc(this.copyMsg)+'</div>':''))+'</div>'+
+  (grantCopy?this.grantCopyReview():this.requestCopyFeedback())+'</div>'+
   this.cards()+this.listHtml()+(this.editing
    ?'<dialog class="rp-picker-dialog" aria-label="Dimension Access"><div class="rp-picker-workspace"><div>'+this.panel()+'</div>'+this.listHtml(false)+'</div></dialog>'
    :this.listOpen
@@ -745,7 +745,38 @@ editDraft(report,draft){
 }
 start(r,owned,preset){const base=unlockedDims(this.person(),r,preset||this.initialDims(r)),d={},on={};r.dims.forEach(l=>{if(l.v){d[l.n]=(base[l.n]||[]).slice();on[l.n]=true}});Object.assign(this,{editing:r.id,dims:d,on,ownedEdit:!!owned,err:''});this.uq.one='';this.usel.one=null}
 advance(done){this.queue=this.queue.filter(id=>id!==done&&this.st(RMAP[id])==='available');if(this.queue.length){this.start(RMAP[this.queue.shift()],false)}else this.editing=null}
-fromUser(r,user){const src=PERMS[user][r.id]||{},have=PERMS[ME][r.id],d={};r.dims.forEach(l=>{if(l.v){const v=src[l.n]||[];d[l.n]=have?v.filter(x=>!(have[l.n]||[]).includes(x)):v.slice()}});return{id:r.id,dims:d,on:{},same:'Same as '+user,lines:linesFor(r,d,null)}}
+requestCopyFeedback(){
+ if(!this.requestCopyResult)return '';
+ const {source,added,skipped}=this.requestCopyResult;
+ const count='Added '+added+' report(s) · Skipped '+skipped.length+' report(s)';
+ const summary='<div class="notice rp-copy-feedback" role="status">'+esc(count)+' · '+esc(source)+'</div>';
+ const details=skipped.length?helpPanel('Skipped Reports ('+skipped.length+')','<ul class="help-panel-body">'+
+  skipped.map(({report,reason})=>'<li>'+esc(report)+' — '+esc(reason)+'</li>').join('')+'</ul>'):'';
+ return '<div class="rp-copy-review" data-request-copy-result>'+summary+details+'</div>';
+}
+requestCopyEntry(report,user){
+ const source=PERMS[user]?.[report.id];
+ if(source===undefined)return {reason:'The source user has no personal access to this report'};
+ const status=this.status(report);
+ if(status==='free')return {reason:'Open to all'};
+ if(status==='pending')return {reason:'Access request in progress'};
+ if(status==='role')return {reason:'Already has access through '+roleOf(this.person(),report.id)};
+ if(!report.owners.length)return {reason:'No owner assigned'};
+ const have=mutualInitialDims(report,PERMS[this.person()]||{});
+ const available=unlockedDims(this.person(),report,source);
+ const dims={};
+ const on={};
+ for(const level of report.dims.filter(level=>level.v)){
+  const values=(available[level.n]||[]).filter(value=>!(have[level.n]||[]).includes(value));
+  if(values.length)dims[level.n]=values;
+  on[level.n]=!!values.length;
+ }
+ if(needsDims(report)&&!Object.keys(dims).length){
+  return {reason:status==='owned'?'Already has the available access':'No additional dimension values to request'};
+ }
+ if(status==='owned'&&!needsDims(report))return {reason:'Already has access'};
+ return {entry:{id:report.id,dims,on,copiedFrom:user,lines:linesFor(report,dims,on)}};
+}
 toggleCat(c){const kids=c.kids||[],ids=kids.map(k=>k.id),avail=kids.filter(k=>this.st(k)==='available'&&!this.queue.includes(k.id)&&k.id!==this.editing);if(!avail.length){this.list=this.list.filter(x=>!ids.includes(x.id));this.queue=this.queue.filter(id=>!ids.includes(id));if(ids.includes(this.editing))this.editing=null;return}avail.filter(k=>!(needsDims(k)||k.shared==='fixed')).forEach(k=>this.list.push({id:k.id,dims:{},on:{},same:null,lines:linesFor(k,{},null)}));const p=avail.filter(k=>needsDims(k)||k.shared==='fixed').map(k=>k.id);if(this.editing)this.queue.push(...p);else if(p.length){this.queue.push(...p.slice(1));this.start(RMAP[p[0]],false)}}
 change(e){const t=e.target,a=t.dataset.a;if(!a)return;const r=RMAP[t.dataset.id];if(a==='chk'){if(this.editing===r.id){this.editing=null;this.err=''}else if(r.shared==='fixed'&&this.allowCopy)this.start(r,false);else if(r.shared!=='fixed'&&!needsDims(r))this.list.push({id:r.id,dims:{},on:{},same:null,lines:linesFor(r,{},null)});else this.start(r,false)}else if(a==='cat')this.toggleCat(r);else if(a==='layer'){const l=t.dataset.l,R=RMAP[this.editing];this.on[l]=t.checked;if(!t.checked&&!R.shared)this.dims[l]=[]}else if(a==='val'){const l=t.dataset.l,v=t.dataset.v,s=this.dims[l]||[];const report=RMAP[this.editing];if(this.roleValues(report,l,v).length)return;this.dims[l]=t.checked?[...new Set([...s,v])]:s.filter(x=>x!==v);this.err='';
  const summary=[...this.host.querySelectorAll('[data-dim-summary]')].find(el=>el.dataset.dimSummary===l);
@@ -757,7 +788,14 @@ else if(a==='confirm'){const r=RMAP[this.editing];if(r.shared!=='fixed'){const p
  if(this.roleNames(r).length&&!Object.values(personal).some(values=>values.length)){this.err='Select at least one value for personal access.';this.render();return}
  this.dims=personal;if(em.length){this.err='Select at least one value for: '+em.map(l=>l.n).join(', ');this.render();return}}const copiedFrom=this.list.find(entry=>entry.id===r.id)?.copiedFrom;this.list=this.list.filter(x=>x.id!==r.id).concat([{id:r.id,dims:this.dims,on:this.on,same:null,change:this.ownedEdit,copiedFrom,lines:linesFor(r,this.dims,this.on)}]);this.editing=null;this.err='';this.advance(r.id)}
 else if(a==='upick'){const k=t.dataset.s;this.usel[k]=t.dataset.u;this.uq[k]=t.dataset.u;this.err='';if(this.grantCopy?.())this.copyReview=null}
-else if(a==='copyone'){const r=RMAP[this.editing],u=this.usel.one;if(!PERMS[u]||PERMS[u][r.id]===undefined){this.err='This user has no access to this report.';this.render();return}this.list=this.list.filter(x=>x.id!==r.id).concat([this.fromUser(r,u)]);this.editing=null;notify(r.name+' added: same as '+u);this.advance(r.id)}
+else if(a==='copyone'){
+ const report=RMAP[this.editing],source=this.usel.one;
+ const {entry,reason}=this.requestCopyEntry(report,source);
+ if(reason){this.err=report.name+' — '+reason+'.';this.render();return}
+ this.list=this.list.filter(row=>row.id!==report.id).concat(entry);
+ notify(report.name+' added from '+source);
+ this.advance(report.id);
+}
 else if(a==='draft'){
  const draft=this.list.find(entry=>entry.id===R.id);
  if(!draft)return;
@@ -768,13 +806,30 @@ else if(a==='draft'){
  return;
 }
 else if(a==='copyall'){if(this.grantCopy?.())this.copyForGrant();else this.copyAll()}else if(a==='edit'){const x=this.list.find(y=>y.id===R.id);this.editDraft(R,x)}else if(a==='remove')this.list=this.list.filter(y=>y.id!==R.id);else if(a==='submit'){this.onSubmit();return}this.render()}
-copyAll(){const user=this.usel.top,src=PERMS[user]||{},add=[],sk={'already active':0,'from role':0,pending:0,'no access control':0,'no owner assigned':0};Object.keys(src).forEach(id=>{const r=RMAP[id],s=this.st(r);if(s==='owned'){const row=this.fromUser(r,user);if(Object.values(row.dims).some(v=>v.length))add.push(row);else sk['already active']++}else if(s==='role')sk['from role']++;else if(s==='pending')sk.pending++;else if(s==='free')sk['no access control']++;else if(s==='noowner')sk['no owner assigned']++;else add.push(this.fromUser(r,user))});const ids=add.map(a=>a.id);this.list=this.list.filter(x=>!ids.includes(x.id)).concat(add);this.editing=null;const parts=Object.entries(sk).filter(e=>e[1]).map(e=>e[1]+' '+e[0]);this.copyMsg=!Object.keys(src).length?user+' has no report access to copy.':'Added '+add.length+' report(s) from '+user+'.'+(parts.length?' Skipped: '+parts.join(', ')+'.':'')}
+copyAll(){
+ const source=this.usel.top;
+ if(!source)return;
+ const skipped=[];
+ let added=0;
+ for(const id of Object.keys(PERMS[source]||{})){
+  const report=RMAP[id];
+  if(!report)continue;
+  if(this.list.some(row=>row.id===id)){
+   skipped.push({report:report.name,reason:'Already in Selected Reports'});continue;
+  }
+  const {entry,reason}=this.requestCopyEntry(report,source);
+  if(reason){skipped.push({report:report.name,reason});continue}
+  this.list.push(entry);
+  added++;
+ }
+ this.requestCopyResult={source,added,skipped};
+}
 }
 const stCls=t=>({Approved:'ok',Completed:'ok',Pending:'wait','Pending Approval':'wait','Pending Provisioning':'wait',Rejected:'bad',Failed:'bad','Provision Failed':'bad'}[t]||'');
 const stBadge=t=>'<span class="rp-bd '+stCls(t)+'">'+esc(t)+'</span>';
 function stepsHtml(i){const g=i.status==='Completed'?'Completed':i.status==='Provision Failed'?'Failed':i.status==='Pending Provisioning'?'Pending':['Rejected','Withdrawn'].includes(i.status)?'Not required':'Not started';return'<div class="rp-steps">'+i.approvals.map(a=>'<div class="rp-step"><b>Owner Review</b><span class="muted small">'+esc(apprName(a,i))+'</span>'+(a.why?'<span class="small">'+esc(a.why)+'</span>':'')+'<span>'+stBadge(a.status)+' <span class="muted small">'+esc(a.time)+'</span></span>'+(a.note?'<span class="small">Comment: '+esc(a.note)+'</span>':'')+'</div>').join('')+'<div class="rp-step"><b>Grant Access</b><span class="muted small">'+esc(i.grantOperator||'System')+'</span><span>'+stBadge(g)+' <span class="muted small">'+esc(i.grantTime)+'</span></span></div></div>'}
 const requestPicker=new Picker({hostId:'rqBody',listLabel:'Selected Reports',person:()=>ME,allowCopy:true,showRoute:true,status:applicantStatus,isReady:()=>true,initialDims:r=>mutualInitialDims(r,PERMS[ME]),ownDims:r=>PERMS[ME][r.id],footer(){return'<div class="actions"><button class="primary" data-a="submit"'+(this.list.length?'':' disabled')+'>Submit Request</button></div>'},
-onSubmit(){const date=clock().slice(0,10),reqId='RA-'+today.replaceAll('-','')+'-'+String(++A.seq);this.list.forEach(x=>{const r=RMAP[x.id];const route=approvalRoute(r);ITEMS.unshift({rid:'n'+(++A.seq),reqId,reportId:r.id,report:r.name,applicant:ME,date,same:x.same,lines:x.lines,dims:x.dims,change:!!x.change,status:route.length?'Pending Approval':'Pending Provisioning',approvals:route.map(a=>({owner:a.owner,rid:a.rid,why:a.why,status:'Pending',time:''})),grantTime:''});audit('ACCESS_REQUEST_SUBMIT',{requestId:reqId,reportId:r.id,reportName:r.name,applicant:ME,dimensions:x.dims,copiedFrom:x.same?x.same.replace('Same as ',''):null},ME,'Frontend');if(!route.length)provisionAccess(ITEMS[0])});const drawer=this.host.querySelector('.rp-request-list[open]');this.listOpen=false;drawer?.close();this.list=[];this.copyMsg='';A.reqTab='my';renderRequest();if(drawer)document.querySelector('[data-rq="my"]').focus();updateTrack();notify('Request submitted to report owners')}});
+onSubmit(){const date=clock().slice(0,10),reqId='RA-'+today.replaceAll('-','')+'-'+String(++A.seq);this.list.forEach(x=>{const r=RMAP[x.id];const route=approvalRoute(r);ITEMS.unshift({rid:'n'+(++A.seq),reqId,reportId:r.id,report:r.name,applicant:ME,date,copiedFrom:x.copiedFrom,lines:x.lines,dims:x.dims,change:!!x.change,status:route.length?'Pending Approval':'Pending Provisioning',approvals:route.map(a=>({owner:a.owner,rid:a.rid,why:a.why,status:'Pending',time:''})),grantTime:''});audit('ACCESS_REQUEST_SUBMIT',{requestId:reqId,reportId:r.id,reportName:r.name,applicant:ME,dimensions:x.dims,copiedFrom:x.copiedFrom||null},ME,'Frontend');if(!route.length)provisionAccess(ITEMS[0])});const drawer=this.host.querySelector('.rp-request-list[open]');this.listOpen=false;drawer?.close();this.list=[];this.requestCopyResult=null;A.reqTab='my';renderRequest();if(drawer)document.querySelector('[data-rq="my"]').focus();updateTrack();notify('Request submitted to report owners')}});
 /* Demo preset: a few reports are already selected when the page opens. */
 requestPicker.list=[['Sales by Product (2027)',{}],['TTM Dashboard',{}],['SCM Scorecard - Fulfillment',{SBU:['SBU-A']}]].map(([n,d])=>{const r=Object.values(RMAP).find(x=>x.name===n);return{id:r.id,dims:d,on:{},same:null,lines:linesFor(r,d,null)}});
 function renderRequest(){document.querySelectorAll('[data-rq]').forEach(b=>b.classList.toggle('selected',b.dataset.rq===A.reqTab));$('rqBody').classList.toggle('hidden',A.reqTab!=='request');$('rqMy').classList.toggle('hidden',A.reqTab!=='my');if(A.reqTab==='request')requestPicker.render();else renderMy()}
