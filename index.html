@@ -14,7 +14,26 @@
 .home-account{display:flex;align-items:center;gap:14px;font-size:12px;color:#172a4c}.home-account button{background:#fff;border:1px solid #2454b3;color:#2454b3;padding:6px 13px;font-weight:normal}.home-account .home-logout{border:0;color:#172a4c;padding:5px}.home-account button:hover{background:#eef4ff}.home-top{max-width:none;padding:0 26px;height:53px}.home-controls{justify-content:space-between}@media(max-width:650px){.home-top{padding:0 10px}.home-account{gap:5px;font-size:10px}.home-account button{padding:5px}.home-brand{font-size:13px}.home-brand strong{font-size:11px}}
 /* Report Access module */
 .small{font-size:12px}.rp-page{width:100%;max-width:none;margin:16px 0;padding:0 12px 70px;color:#172a4c;font-size:13px}
-.rp-picker-tools{margin-bottom:12px}.rp-picker-focus{scroll-margin-top:70px}.rp-picker-workspace{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}.rp-picker-workspace>*{min-width:0}.rp-picker-workspace .rp-mini{overflow-wrap:anywhere}.rp-picker-dialog{width:min(1220px,95vw);max-height:90vh;box-sizing:border-box;padding:16px;border:1px solid #c8d7eb;border-radius:8px;color:inherit}.rp-picker-dialog::backdrop{background:#13274370}.rp-picker-list-dialog{position:fixed;inset:0 auto 0 0;margin:0;width:min(520px,95vw);height:100%;max-height:none;border-radius:0 8px 8px 0}.rp-picker-list-dialog>button{display:block;margin-left:auto;margin-bottom:10px}@media(max-width:1000px){.rp-picker-workspace{grid-template-columns:minmax(0,1fr)}}
+.rp-picker-toolbar{display:grid;gap:6px;margin:0 0 10px}
+.rp-picker-toolbar .rp-row,.rp-copy-row{gap:6px}
+.rp-toolbar-end{margin-left:auto}
+.rp-copy-row{display:flex;align-items:center;flex-wrap:wrap;min-width:0}
+.rp-copy-label{display:inline-flex;align-items:center;gap:5px}
+.rp-copy-row .rp-us{flex:0 1 520px;min-width:0}
+.rp-copy-row .rp-usbox{flex:1 1 200px}
+.rp-copy-row .rp-fld{min-width:0;height:32px}
+.rp-copy-feedback{margin:0}
+.rp-copy-editor{margin-bottom:8px}
+.rp-toolbar-popover{position:fixed;inset:auto;margin:0;margin-top:4px;position-area:block-end span-inline-end;position-try-fallbacks:flip-inline,flip-block,flip-block flip-inline;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:10px;background:#fff;color:inherit;border:1px solid #cbd9f0;border-radius:6px;box-shadow:0 4px 12px #0002;overflow:auto}
+.rp-legend.rp-toolbar-popover{width:440px;margin:4px 0 0;position-area:block-end span-inline-start}
+.rp-legend.rp-toolbar-popover:popover-open{display:flex}
+.rp-legend.rp-toolbar-popover:not(:popover-open){display:none}
+.rp-legend-item .rp-bd{flex:none}
+.rp-copy-help{width:310px}
+.rp-copy-help-trigger{border-radius:50%;width:22px;height:22px;padding:0}
+@media(max-width:480px){
+ .rp-toolbar-popover,.rp-legend.rp-toolbar-popover{position-area:none;inset:auto 8px;top:anchor(bottom);width:auto;position-try-fallbacks:flip-block}
+}.rp-picker-focus{scroll-margin-top:70px}.rp-picker-workspace{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}.rp-picker-workspace>*{min-width:0}.rp-picker-workspace .rp-mini{overflow-wrap:anywhere}.rp-picker-dialog{width:min(1220px,95vw);max-height:90vh;box-sizing:border-box;padding:16px;border:1px solid #c8d7eb;border-radius:8px;color:inherit}.rp-picker-dialog::backdrop{background:#13274370}.rp-picker-list-dialog{position:fixed;inset:0 auto 0 0;margin:0;width:min(520px,95vw);height:100%;max-height:none;border-radius:0 8px 8px 0}.rp-picker-list-dialog>button{display:block;margin-left:auto;margin-bottom:10px}@media(max-width:1000px){.rp-picker-workspace{grid-template-columns:minmax(0,1fr)}}
 
 .rp-viewas{display:inline-flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap}.rp-viewas select{height:28px;border:1px solid #cbd9f0;border-radius:3px;background:#fff;color:#172a4c}.rp-hright{display:flex;align-items:center;gap:16px}
 .rp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rp-fld{height:38px;border:1px solid #cbd9f0;border-radius:3px;padding:0 10px;background:#fff;color:#172a4c;min-width:220px}
@@ -531,10 +550,11 @@ function reportTag(key,label=REPORT_TAGS[key][0],draftId=''){
 function helpPanel(title, body){
  return '<details class="help-panel">'+ '<summary><span>'+esc(title)+'</span><span class="help-panel-toggle" aria-hidden="true"><span class="help-panel-show">Show</span><span class="help-panel-hide">Hide</span><span class="help-panel-chevron"></span></span></summary>' +body+'</details>';
 }
-function reportTagLegend(){
- return helpPanel('Tag Legend', '<div class="rp-legend">'+
+function reportTagLegend(id){
+ return '<button type="button" class="rp-sm rp-toolbar-end" popovertarget="'+id+'">Tag Legend</button>'+
+  '<div id="'+id+'" class="rp-legend rp-toolbar-popover" popover="auto" role="region" aria-label="Tag Legend">'+
   Object.entries(REPORT_TAGS).map(([key,[,,description]])=>
-   '<span class="rp-legend-item">'+reportTag(key)+' '+esc(description)+'</span>').join('')+'</div>');
+   '<span class="rp-legend-item">'+reportTag(key)+' '+esc(description)+'</span>').join('')+'</div>';
 }
 class Picker{
 constructor(o){Object.assign(this,{list:[],editing:null,queue:[],dims:{},on:{},ownedEdit:false,err:'',closed:{},kidsOpen:{},uq:{top:'',one:''},usel:{top:null,one:null},copyMsg:'',listOpen:false},o);this.host=$(o.hostId);this.host.addEventListener('click',e=>this.click(e));this.host.addEventListener('change',e=>this.change(e));this.host.addEventListener('input',e=>{if(e.target.dataset.us){const k=e.target.dataset.us;this.uq[k]=e.target.value;this.usel[k]=null;this.err='';this.copyMsg='';this.host.querySelector('#ures-'+k).innerHTML=this.userResults(k);this.host.querySelector('[data-copybtn="'+k+'"]').disabled=true}})}
@@ -559,10 +579,10 @@ roleNames(report){return inheritedRoles(this.person(),report).map(entry=>entry.n
 roleHighlighted(report){return !!this.highlightedRole&&inheritedRoles(this.person(),report).some(entry=>entry.role.id===this.highlightedRole)}
 rolesBar(){
  const user=this.person();
- if(!user)return '';
- const roles=ROLES.filter(role=>!role.everyone&&role.members.includes(user));
- return '<div class="panel rp-row rp-role-bar"><b>Roles</b><span class="muted">'+esc(user)+'</span>'+
-  (roles.length?roles.map(role=>'<button type="button" class="rp-sm" data-a="highlight-role" data-role="'+esc(role.id)+'" aria-pressed="'+(this.highlightedRole===role.id)+'">'+esc(role.name)+'</button>').join(''):'<span class="muted">No roles assigned</span>')+'</div>';
+ const roles=user?ROLES.filter(role=>!role.everyone&&role.members.includes(user)):[];
+ return '<div class="rp-row rp-role-bar">'+(user?'<b>Roles</b><span class="muted">'+esc(user)+'</span>'+
+  (roles.length?roles.map(role=>'<button type="button" class="rp-sm" data-a="highlight-role" data-role="'+esc(role.id)+'" aria-pressed="'+(this.highlightedRole===role.id)+'">'+esc(role.name)+'</button>').join(''):'<span class="muted">No roles assigned</span>'):'')+
+  reportTagLegend(this.host.id+'-tag-legend')+'</div>';
 }
 roleValues(report,level,value){
  return inheritedRoles(this.person(),report).filter(entry=>(entry.role.perms[report.id][level]||[]).includes(value)).map(entry=>entry.name);
@@ -584,12 +604,12 @@ leafRow(r){
 }
 catRow(r){const kids=r.kids||[],sts=kids.map(k=>this.st(k)),open=kids.some(k=>this.roleHighlighted(k))||(this.kidsOpen[r.id]!==undefined?this.kidsOpen[r.id]:!!r.open),busy=kids.some(k=>k.id===this.editing||this.queue.includes(k.id));const sel=sts.some(t=>t==='available'||t==='inlist')||busy,chk=kids.length>0&&kids.every((k,i)=>sts[i]!=='available'||k.id===this.editing||this.queue.includes(k.id));
 let h='<div class="rp-ri"><input type="checkbox" aria-label="'+esc(r.name)+'" data-a="cat" data-id="'+r.id+'"'+(chk?' checked':'')+(sel?'':' disabled')+'><div class="rp-rn">'+esc(r.name)+'</div><button class="rp-exp" data-a="exp" data-id="'+r.id+'" aria-label="'+(open?'Collapse ':'Expand ')+esc(r.name)+'">'+(open?'×':'+')+'</button></div>';if(open)h+='<div class="rp-kids">'+(r.unknownKids?'<div class="rp-note">Sub-reports come from the live report list.</div>':'')+kids.map(k=>this.leafRow(k)).join('')+'</div>';return h}
-cards(){return reportTagLegend()+'<div class="rp-cols">'+[0,1,2,3].map(n=>'<div class="rp-col">'+CATALOG.filter(c=>c.col===n).map(c=>{const open=!this.isClosed(c.name)||c.reports.some(report=>this.roleHighlighted(report)||report.kids?.some(child=>this.roleHighlighted(child)));return'<section class="rp-card"><div class="rp-cardh"><button class="rp-cardt" data-a="card" data-c="'+esc(c.name)+'" aria-expanded="'+open+'">'+esc(c.name)+' <span class="rp-caret">'+(open?'▾':'▸')+'</span></button></div>'+(open?'<div class="rp-cardb">'+c.reports.map(r=>isCategory(r)?this.catRow(r):this.leafRow(r)).join('')+'</div>':'')+'</section>'}).join('')+'</div>').join('')+'</div>'}
+cards(){return '<div class="rp-cols">'+[0,1,2,3].map(n=>'<div class="rp-col">'+CATALOG.filter(c=>c.col===n).map(c=>{const open=!this.isClosed(c.name)||c.reports.some(report=>this.roleHighlighted(report)||report.kids?.some(child=>this.roleHighlighted(child)));return'<section class="rp-card"><div class="rp-cardh"><button class="rp-cardt" data-a="card" data-c="'+esc(c.name)+'" aria-expanded="'+open+'">'+esc(c.name)+' <span class="rp-caret">'+(open?'▾':'▸')+'</span></button></div>'+(open?'<div class="rp-cardb">'+c.reports.map(r=>isCategory(r)?this.catRow(r):this.leafRow(r)).join('')+'</div>':'')+'</section>'}).join('')+'</div>').join('')+'</div>'}
 panel(){const r=RMAP[this.editing];if(!r)return'';
-let h='<div class="panel rp-edit" data-editor="'+esc(r.id)+'"><h2 class="rp-picker-focus" tabindex="-1">Dimension Access — '+esc(r.name)+'</h2><div class="muted small" style="margin-bottom:10px">Report Owner: '+esc(r.owners.join(', ')||'Not assigned')+'</div>';if(this.queue.length)h+='<div class="notice">'+this.queue.length+' more report(s) in this category need dimension settings.</div>';if(this.allowCopy)h+=routeExplain(r,ME,this.list,'request');else h+=typeBlock(r,A.pmUser,this.list);if(this.allowCopy&&!this.ownedEdit)h+='<div style="margin-bottom:12px"><b>Optional: Copy from User</b>'+helpPanel('How Copy from User Works','<div class="help-panel-body"><div class="muted small" style="margin:4px 0 8px">Search only if you want the same access as a colleague. Otherwise select the values below.</div></div>')+''+this.userSearch('one','Copy','copyone')+'</div>';
+let h='<div class="panel rp-edit" data-editor="'+esc(r.id)+'"><h2 class="rp-picker-focus" tabindex="-1">Dimension Access — '+esc(r.name)+'</h2><div class="muted small" style="margin-bottom:10px">Report Owner: '+esc(r.owners.join(', ')||'Not assigned')+'</div>';if(this.queue.length)h+='<div class="notice">'+this.queue.length+' more report(s) in this category need dimension settings.</div>';if(this.allowCopy)h+=routeExplain(r,ME,this.list,'request');else h+=typeBlock(r,A.pmUser,this.list);if(this.allowCopy&&!this.ownedEdit)h+='<div class="rp-copy-row rp-copy-editor">'+this.copyControls('one','Copy','copyone','Search only if you want the same access as a colleague. Otherwise select the values below.')+'</div>';
 if(r.shared!=='fixed')r.dims.forEach((l,i)=>{const no=i+1;if(!l.v){h+='<div class="rp-dim"><b>Level '+no+': '+esc(l.n)+'</b> <span class="muted small">No permission required</span></div>';return}const on=this.on[l.n]!==false,sel=this.dims[l.n]||[];h+='<div class="rp-dim"><div class="rp-row" style="margin-bottom:8px"><input type="checkbox" aria-label="Enable '+esc(l.n)+'" data-a="layer" data-l="'+esc(l.n)+'"'+(on?' checked':'')+'><b>Level '+no+': '+esc(l.n)+'</b><button class="rp-sm" data-a="all" data-l="'+esc(l.n)+'"'+(on?'':' disabled')+'>Select All</button><button class="rp-sm" data-a="none" data-l="'+esc(l.n)+'"'+(on?'':' disabled')+'>Clear All</button></div><div class="rp-vals'+(on?'':' off')+'">'+l.v.map(v=>{const roles=this.roleValues(r,l.n,v);return '<label><input type="checkbox" data-a="val" data-l="'+esc(l.n)+'" data-v="'+esc(v)+'"'+(sel.includes(v)||roles.length?' checked':'')+(on&&!roles.length?'':' disabled')+'> '+esc(v)+(roles.length?' <span class="muted small">('+esc(roles.join(', '))+')</span>':'')+'</label>'}).join('')+'</div><div data-dim-summary="'+esc(l.n)+'">'+this.dimensionSummary(r,l.n)+'</div></div>'});
 if(this.err)h+='<div class="rp-err">'+esc(this.err)+'</div>';return h+'<div class="actions"><button data-a="cancel">Cancel</button><button class="primary" data-a="confirm">Add to List</button></div></div>'}
-listHtml(showSubmit=true){let h='<div class="panel" data-picker-list><h2 class="rp-picker-focus" tabindex="-1">Selected Reports ('+this.list.length+')</h2>';if(!this.list.length)h+='<div class="muted">No reports added yet.</div>';h+=this.list.map(x=>{const r=RMAP[x.id];return'<div class="rp-li"><div class="rp-lih"><b>'+esc(r.name)+'</b><div class="rp-row">'+(x.same?'':'<button class="rp-sm" data-a="edit" data-id="'+x.id+'">Edit</button>')+'<button class="rp-sm danger" data-a="remove" data-id="'+x.id+'">Remove</button></div></div>'+(this.showRoute?'<div class="muted small" style="margin-bottom:4px">'+esc(routeShort(r,ME,this.list))+'</div>':'')+(x.same?[x.same]:x.lines).map(l=>'<div class="rp-line">'+esc(l)+'</div>').join('')+'</div>'}).join('');return h+(showSubmit?this.footer():'')+'</div>'}
+listHtml(showSubmit=true){let h='<div class="panel" data-picker-list><h2 class="rp-picker-focus" tabindex="-1">'+this.listLabel+' ('+this.list.length+')</h2>';if(!this.list.length)h+='<div class="muted">No reports added yet.</div>';h+=this.list.map(x=>{const r=RMAP[x.id];return'<div class="rp-li"><div class="rp-lih"><b>'+esc(r.name)+'</b><div class="rp-row">'+(x.same?'':'<button class="rp-sm" data-a="edit" data-id="'+x.id+'">Edit</button>')+'<button class="rp-sm danger" data-a="remove" data-id="'+x.id+'">Remove</button></div></div>'+(this.showRoute?'<div class="muted small" style="margin-bottom:4px">'+esc(routeShort(r,ME,this.list))+'</div>':'')+(x.same?[x.same]:x.lines).map(l=>'<div class="rp-line">'+esc(l)+'</div>').join('')+'</div>'}).join('');return h+(showSubmit?this.footer():'')+'</div>'}
 isClosed(n){return this.closed[n]!==undefined?this.closed[n]:!!this.defaultClosed}
 render(){
  if(!this.isReady()){this.host.innerHTML='';return}
@@ -608,13 +628,15 @@ render(){
  }
  const cards=[...this.host.querySelectorAll('.rp-cardh')];
  const keep=new Map(cards.map(header=>[header.textContent,header.nextElementSibling?.scrollTop||0]));
- const copy=this.allowCopy?this.copyPanel():'';
+ const copy=this.allowCopy?this.copyControls('top','Copy All Reports','copyall','Request the same report access as a colleague. Reports you already have or cannot request are skipped.'):'';
  if(this.rolePerson!==this.person()){this.rolePerson=this.person();this.highlightedRole=''}
- this.host.innerHTML=this.rolesBar()+copy+'<div class="rp-picker-tools"><button type="button" class="rp-sm" data-a="open-list" aria-haspopup="dialog">Selected Reports ('+this.list.length+')</button></div>'+
+ this.host.innerHTML='<div class="rp-picker-toolbar">'+this.rolesBar()+
+  '<div class="rp-copy-row">'+copy+'<button type="button" class="rp-sm rp-toolbar-end" data-a="open-list" aria-haspopup="dialog">'+this.listLabel+' ('+this.list.length+')</button></div>'+
+  (this.copyMsg?'<div class="notice rp-copy-feedback">'+esc(this.copyMsg)+'</div>':'')+'</div>'+
   this.cards()+this.listHtml()+(this.editing
    ?'<dialog class="rp-picker-dialog" aria-label="Dimension Access"><div class="rp-picker-workspace"><div>'+this.panel()+'</div>'+this.listHtml(false)+'</div></dialog>'
    :this.listOpen
-    ?'<dialog class="rp-picker-dialog rp-picker-list-dialog" aria-label="Selected Reports"><button type="button" class="rp-sm" data-a="close-list">Close</button>'+this.listHtml(false)+'</dialog>'
+    ?'<dialog class="rp-picker-dialog rp-picker-list-dialog" aria-label="'+this.listLabel+'"><button type="button" class="rp-sm" data-a="close-list">Close</button>'+this.listHtml(false)+'</dialog>'
     :'')+(this.activity?.()||'');
  this.host.querySelectorAll('.help-panel').forEach(panel=>{
   panel.open=openHelp.has(helpKey(panel));
@@ -641,7 +663,12 @@ render(){
   this.returnFocus=null;
  }
 }
-copyPanel(){return'<div class="panel"><b style="display:block;margin-bottom:6px">Optional: Copy from User</b>'+helpPanel('How Copy from User Works','<div class="help-panel-body"><div class="muted small" style="margin-bottom:10px">Request the same report access as a colleague. Reports you already have or cannot request are skipped.</div></div>')+''+this.userSearch('top','Copy All Reports','copyall')+(this.copyMsg?'<div class="notice" style="margin:12px 0 0">'+esc(this.copyMsg)+'</div>':'')+'</div>'}
+copyControls(key,label,action,description){
+ const id=this.host.id+'-copy-help-'+key;
+ return '<span class="rp-copy-label"><b>Copy from User</b><button type="button" class="rp-sm rp-copy-help-trigger" aria-label="How Copy from User Works" popovertarget="'+id+'">?</button></span>'+
+  '<div id="'+id+'" class="rp-toolbar-popover rp-copy-help" popover="auto" role="region" aria-label="How Copy from User Works">'+esc(description)+'</div>'+
+  this.userSearch(key,label,action);
+}
 start(r,owned,preset){const base=unlockedDims(this.person(),r,preset||this.initialDims(r)),d={},on={};r.dims.forEach(l=>{if(l.v){d[l.n]=(base[l.n]||[]).slice();on[l.n]=true}});Object.assign(this,{editing:r.id,dims:d,on,ownedEdit:!!owned,err:''});this.uq.one='';this.usel.one=null}
 advance(done){this.queue=this.queue.filter(id=>id!==done&&this.st(RMAP[id])==='available');if(this.queue.length){this.start(RMAP[this.queue.shift()],false)}else this.editing=null}
 fromUser(r,user){const src=PERMS[user][r.id]||{},have=PERMS[ME][r.id],d={};r.dims.forEach(l=>{if(l.v){const v=src[l.n]||[];d[l.n]=have?v.filter(x=>!(have[l.n]||[]).includes(x)):v.slice()}});return{id:r.id,dims:d,on:{},same:'Same as '+user,lines:linesFor(r,d,null)}}
@@ -672,7 +699,7 @@ copyAll(){const user=this.usel.top,src=PERMS[user]||{},add=[],sk={'already activ
 const stCls=t=>({Approved:'ok',Completed:'ok',Pending:'wait','Pending Approval':'wait','Pending Provisioning':'wait',Rejected:'bad',Failed:'bad','Provision Failed':'bad'}[t]||'');
 const stBadge=t=>'<span class="rp-bd '+stCls(t)+'">'+esc(t)+'</span>';
 function stepsHtml(i){const g=i.status==='Completed'?'Completed':i.status==='Provision Failed'?'Failed':i.status==='Pending Provisioning'?'Pending':['Rejected','Withdrawn'].includes(i.status)?'Not required':'Not started';return'<div class="rp-steps">'+i.approvals.map(a=>'<div class="rp-step"><b>Owner Review</b><span class="muted small">'+esc(apprName(a,i))+'</span>'+(a.why?'<span class="small">'+esc(a.why)+'</span>':'')+'<span>'+stBadge(a.status)+' <span class="muted small">'+esc(a.time)+'</span></span>'+(a.note?'<span class="small">Comment: '+esc(a.note)+'</span>':'')+'</div>').join('')+'<div class="rp-step"><b>Grant Access</b><span class="muted small">'+esc(i.grantOperator||'System')+'</span><span>'+stBadge(g)+' <span class="muted small">'+esc(i.grantTime)+'</span></span></div></div>'}
-const requestPicker=new Picker({hostId:'rqBody',person:()=>ME,allowCopy:true,showRoute:true,status:applicantStatus,isReady:()=>true,initialDims:r=>mutualInitialDims(r,PERMS[ME]),ownDims:r=>PERMS[ME][r.id],footer(){return'<div class="actions"><button class="primary" data-a="submit"'+(this.list.length?'':' disabled')+'>Submit Request</button></div>'},
+const requestPicker=new Picker({hostId:'rqBody',listLabel:'Selected Reports',person:()=>ME,allowCopy:true,showRoute:true,status:applicantStatus,isReady:()=>true,initialDims:r=>mutualInitialDims(r,PERMS[ME]),ownDims:r=>PERMS[ME][r.id],footer(){return'<div class="actions"><button class="primary" data-a="submit"'+(this.list.length?'':' disabled')+'>Submit Request</button></div>'},
 onSubmit(){const date=clock().slice(0,10),reqId='RA-'+today.replaceAll('-','')+'-'+String(++A.seq);this.list.forEach(x=>{const r=RMAP[x.id];const route=approvalRoute(r);ITEMS.unshift({rid:'n'+(++A.seq),reqId,reportId:r.id,report:r.name,applicant:ME,date,same:x.same,lines:x.lines,dims:x.dims,change:!!x.change,status:route.length?'Pending Approval':'Pending Provisioning',approvals:route.map(a=>({owner:a.owner,rid:a.rid,why:a.why,status:'Pending',time:''})),grantTime:''});audit('ACCESS_REQUEST_SUBMIT',{requestId:reqId,reportId:r.id,reportName:r.name,applicant:ME,dimensions:x.dims,copiedFrom:x.same?x.same.replace('Same as ',''):null},ME,'Frontend');if(!route.length)provisionAccess(ITEMS[0])});this.list=[];this.copyMsg='';A.reqTab='my';renderRequest();updateTrack();notify('Request submitted to report owners')}});
 /* Demo preset: a few reports are already selected when the page opens. */
 requestPicker.list=[['Sales by Product (2027)',{}],['TTM Dashboard',{}],['SCM Scorecard - Fulfillment',{SBU:['SBU-A']}]].map(([n,d])=>{const r=Object.values(RMAP).find(x=>x.name===n);return{id:r.id,dims:d,on:{},same:null,lines:linesFor(r,d,null)}});
@@ -1099,7 +1126,7 @@ function revokePermission(report){
   notify(role?'Access revoked':kept.length?'Personal access revoked. Access remains through: '+kept.join(', ')+'.':'Personal access revoked.');
  });
 }
-const permPicker=new Picker({hostId:'pmBody',person:()=>A.pmMode==='person'?A.pmUser:'',allowCopy:false,showRoute:false,status(r){if(r.free)return'free';if(A.pmMode==='role')return pmRole().perms[r.id]!==undefined?'owned':r.owners.length?'available':'noowner';if(hasPendingAccessRequest(A.pmUser,r))return'pending';if((PERMS[A.pmUser]||{})[r.id]!==undefined)return'owned';if(roleOf(A.pmUser,r.id))return'role';return r.owners.length?'available':'noowner'},isReady:()=>!!pmTarget(),activity:()=>A.pmMode==='person'?
+const permPicker=new Picker({hostId:'pmBody',listLabel:'Grant List',person:()=>A.pmMode==='person'?A.pmUser:'',allowCopy:false,showRoute:false,status(r){if(r.free)return'free';if(A.pmMode==='role')return pmRole().perms[r.id]!==undefined?'owned':r.owners.length?'available':'noowner';if(hasPendingAccessRequest(A.pmUser,r))return'pending';if((PERMS[A.pmUser]||{})[r.id]!==undefined)return'owned';if(roleOf(A.pmUser,r.id))return'role';return r.owners.length?'available':'noowner'},isReady:()=>!!pmTarget(),activity:()=>A.pmMode==='person'?
  activityHtml((p,record)=>USER_PERMISSION_ACTIONS.includes(record.action)&&([p.targetUser,p.applicant].includes(A.pmUser)||p.affectedUsers?.includes(A.pmUser))):
  roleActivity(pmRole()),initialDims:r=>mutualInitialDims(r,A.pmMode==='role'?pmRole().perms:(PERMS[A.pmUser]||{})),ownDims:r=>A.pmMode==='role'?pmRole().perms[r.id]:(PERMS[A.pmUser]||{})[r.id],footer(){return'<div class="actions"><button class="primary" data-a="submit"'+(this.list.length?'':' disabled')+'>Confirm Grant</button></div>'},
 onSubmit(){const n=this.list.length;if(A.pmMode==='person'){const P=PERMS[A.pmUser]||(PERMS[A.pmUser]={});this.list.forEach(x=>{const before=P[x.id]??null;const changed=writeReportDims(P,RMAP[x.id],x.dims,true,A.pmUser);if(!changed.length)return;(GRANTS[A.pmUser]||(GRANTS[A.pmUser]={}))[x.id]={by:[],grant:clock(),direct:true};audit('PERMISSION_GRANT_USER',{operator:ADMIN,targetUser:A.pmUser,reportId:x.id,reportName:RMAP[x.id].name,before,after:P[x.id],notifiedOwners:RMAP[x.id].shared==='mutual'?reportOwners(changed):[],api:'simulated'},ADMIN)});this.list=[];this.render();notify(n+' report(s) granted to '+A.pmUser+' through API (simulated)');return}const role=pmRole();let removed=0;const affectedUsers=new Set();this.list.forEach(x=>{const before=role.perms[x.id]??null;const changed=writeReportDims(role.perms,RMAP[x.id],x.dims,true);audit('PERMISSION_GRANT_ROLE',{roleId:role.id,roleName:role.name,reportId:x.id,reportName:RMAP[x.id].name,before,after:x.dims,notifiedOwners:RMAP[x.id].shared==='mutual'?reportOwners(changed):[],api:'simulated'},ADMIN);changed.forEach(report=>role.members.forEach(u=>{const P=PERMS[u];if(!P||P[report.id]===undefined)return;const own=P[report.id];if(!Object.keys(own).length){delete P[report.id];removed++;affectedUsers.add(u);return}Object.keys(own).forEach(k=>{const keep=own[k].filter(v=>!(role.perms[report.id][k]||[]).includes(v));if(keep.length!==own[k].length)affectedUsers.add(u);removed+=own[k].length-keep.length;own[k]=keep;if(!keep.length)delete own[k]});if(!Object.keys(own).length)delete P[report.id]}));});if(removed)audit('PERMISSION_DEDUPE',{roleId:role.id,roleName:role.name,removedRecords:removed,affectedUsers:[...affectedUsers]},ADMIN);this.list=[];this.render();notify(n+' report(s) granted to role '+role.name+'; '+removed+' duplicate personal record(s) removed; members notified (simulated)')}});
