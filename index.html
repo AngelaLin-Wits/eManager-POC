@@ -114,7 +114,7 @@
 <div class="field"><label id="lactionLabel">Action Type</label><details id="laction" class="log-action-picker"><summary aria-labelledby="lactionLabel lactionSummary"><span id="lactionSummary">All Actions</span></summary><div id="lactionOptions" class="log-action-options"></div></details></div>
 <div class="field"><label>Target</label><input id="lreport" placeholder="Report, request, role or account"></div>
 <div class="field"><label>Result</label><select id="lresult"><option value="">All Results</option><option>Success</option><option>Failed</option></select></div>
-<div class="field"><label>Summary</label><input id="lsummary" placeholder="Search summary"></div>
+<div class="field"><label>Description</label><input id="lsummary" placeholder="Search description"></div>
 </div>
 <div class="log-filter-tools">
  <div class="log-date-shortcuts" role="group" aria-label="Date range shortcuts">
@@ -128,7 +128,7 @@
 </div></details>
 </form>
 
-<div class="table-wrap"><table><thead><tr><th>Operation Time (UTC+8)</th><th>Operator AD</th><th>Functional Area</th><th>Action Type</th><th>Target</th><th>Summary</th><th>Result</th></tr></thead><tbody id="lrows"></tbody></table></div><div class="foot"><span id="lcount"></span><span id="lpager"></span></div></section>
+<div class="table-wrap"><table><thead><tr><th>Operation Time (UTC+8)</th><th>Operator AD</th><th>Functional Area</th><th>Action Type</th><th>Target</th><th>Description</th><th>Result</th></tr></thead><tbody id="lrows"></tbody></table></div><div class="foot"><span id="lcount"></span><span id="lpager"></span></div></section>
 <section id="exports" class="hidden"><div class="panel"><details class="help-panel"><summary><span>Failed Task Retry Rules</span><span class="help-panel-toggle" aria-hidden="true"><span class="help-panel-show">Show</span><span class="help-panel-hide">Hide</span><span class="help-panel-chevron"></span></span></summary><div class="notice"><strong>Failed Task Retry (Proposed)</strong> creates a new Task ID, keeps the failed task, and links the tasks through Retry From. The retry rules are pending confirmation. This POC simulates exports.</div></details><div class="filters">
 <div class="field"><label>Task Status</label><select id="estatus"><option value="">All</option><option>Queued</option><option>Processing</option><option>Completed</option><option>Failed</option><option>Cancelled</option></select></div>
 <div class="field"><label>AD User</label><input id="euser" placeholder="Search AD account"></div>
