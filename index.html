@@ -1155,9 +1155,9 @@ $('homeAll').onclick=()=>{homeEntry='All';updateHomeCards()};
 $('homeCards').addEventListener('change',updateHomeCards);
 
 
-$('simulateOptions').innerHTML=PEOPLE.filter(user=>user!==ADMIN).map(user=>'<option value="'+esc(user)+'"></option>').join('');
+$('simulateOptions').innerHTML=PEOPLE.filter(user=>user!==ADMIN).map(user=>'<option value="'+esc(user.split('\\').pop())+'"></option>').join('');
 function updateSimulateControls(){
- $('simulateAd').value=simulatedAd||'';
+ $('simulateAd').value=simulatedAd?simulatedAd.split('\\').pop():'';
  $('simulateReturn').disabled=!simulatedAd;
 }
 $('simulateChange').onclick=()=>{
