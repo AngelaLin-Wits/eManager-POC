@@ -1015,7 +1015,7 @@ function renderAccess(){
  const tabs=ACCESS_TABS.filter(tab=>tab.role===A.role);
  const selected=tabs.find(tab=>tab.id===A.tab)||tabs[0];
  A.tab=selected?.id;
- $('acTabs').parentElement.classList.toggle('hidden',!selected);
+ $('acTabs').parentElement.classList.toggle('hidden',tabs.length<=1);
  $('acTabs').innerHTML=tabs.map(tab=>'<button data-t="'+tab.id+'"'+(tab===selected?' class="selected"':'')+'>'+tab.label+'</button>').join('');
  $('acTabs').querySelectorAll('[data-t]').forEach(button=>button.onclick=()=>{
   A.tab=button.dataset.t;renderAccess();
