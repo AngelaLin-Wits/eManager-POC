@@ -562,6 +562,14 @@ const REPORT_TAGS={
  fixed:['Fixed','fix','This report inherits its data scope from its source reports.'],
  noowner:['No owner assigned','bad','This report has no owner and cannot be requested.']
 };
+function openRelation(report){
+ if(!report)return;
+ const mutual=report.shared==='mutual';
+ const rows=mutual?mutualGroup(report).map(peer=>[peer.name,peer.id===report.id?(report.sharedLevels||[]).join(', '):sharedLevels(report,peer).join(', ')]):(report.masters||[]).map(m=>[RMAP[m.sourceId]?.name||m.source,m.dims||'']);
+ const body='<div class="detail"><label>Report</label><div>'+esc(report.name)+'</div></div><div class="table-wrap"><table><thead><tr><th>'+(mutual?'Mutual Group Reports':'Source Report')+'</th><th>'+(mutual?'Shared Dimensions':'Inherited Dimensions')+'</th></tr></thead><tbody>'+rows.map(([name,dims])=>'<tr><td>'+esc(name)+'</td><td>'+esc(dims||'—')+'</td></tr>').join('')+'</tbody></table></div><p class="muted small">'+(mutual?'Only shared dimensions are synchronized across these reports.':'Access is inherited from the source reports; request access from the source.')+'</p>';
+ const w=dlgHtml(mutual?'Mutual Permission Group':'Fixed Permission Sources',body,'<button class="primary" data-close-relation>Close</button>');w.querySelector('[data-close-relation]').onclick=()=>w.remove();
+}
+
 function reportTag(key,label=REPORT_TAGS[key][0],draftId=''){
  const [,style,description]=REPORT_TAGS[key];
  const attrs=' class="rp-bd '+style+'" title="'+esc(description)+'"';
@@ -603,7 +611,7 @@ badge(r,s){
   const draft=this.list.find(entry=>mutualGroup(r).some(report=>report.id===entry.id));
   if(draft)tags.push(reportTag('added',undefined,draft.id));
  }
- if(r.shared==='mutual'||r.shared==='fixed')tags.push(reportTag(r.shared));
+ if(r.shared==='mutual'||r.shared==='fixed'){const [label,style,description]=REPORT_TAGS[r.shared];tags.push('<button type="button" class="rp-bd '+style+'" title="'+esc(description)+' — click for details" data-a="relation" data-id="'+esc(r.id)+'">'+esc(label)+' ⓘ</button>')}
  return tags.length?'<div class="rp-report-tags">'+tags.join('')+'</div>':'';
 }
 roleNames(report){return inheritedRoles(this.person(),report).map(entry=>entry.name)}
@@ -791,7 +799,7 @@ toggleCat(c){const kids=c.kids||[],ids=kids.map(k=>k.id),avail=kids.filter(k=>th
 change(e){const t=e.target,a=t.dataset.a;if(!a)return;const r=RMAP[t.dataset.id];if(a==='chk'){if(this.editing===r.id){this.editing=null;this.err=''}else if(r.shared==='fixed'&&this.allowCopy)this.start(r,false);else if(r.shared!=='fixed'&&!needsDims(r))this.list.push({id:r.id,dims:{},on:{},same:null,lines:linesFor(r,{},null)});else this.start(r,false)}else if(a==='cat')this.toggleCat(r);else if(a==='layer'){const l=t.dataset.l,R=RMAP[this.editing];this.on[l]=t.checked;if(!t.checked&&!R.shared)this.dims[l]=[]}else if(a==='val'){const l=t.dataset.l,v=t.dataset.v,s=this.dims[l]||[];const report=RMAP[this.editing];if(this.roleValues(report,l,v).length)return;this.dims[l]=t.checked?[...new Set([...s,v])]:s.filter(x=>x!==v);this.err='';
  const summary=[...this.host.querySelectorAll('[data-dim-summary]')].find(el=>el.dataset.dimSummary===l);
  if(summary)summary.innerHTML=this.dimensionSummary(report,l);return}this.render()}
-click(e){const t=e.target.closest('[data-a]');if(!t||t.matches('input'))return;const a=t.dataset.a,R=RMAP[t.dataset.id];
+click(e){const t=e.target.closest('[data-a]');if(!t||t.matches('input'))return;const a=t.dataset.a,R=RMAP[t.dataset.id];if(a==='relation'){openRelation(R);return;}
 if(a==='highlight-role'){this.highlightedRole=this.highlightedRole===t.dataset.role?'':t.dataset.role;this.render();return}if(a==='open-list'||a==='close-list'){this.listOpen=a==='open-list';this.render();return}else if(a==='card')this.closed[t.dataset.c]=!this.isClosed(t.dataset.c);else if(a==='exp')this.kidsOpen[R.id]=!(this.kidsOpen[R.id]!==undefined?this.kidsOpen[R.id]:!!R.open);else if(a==='detail'){openDetail(R,this);return}else if(a==='revoke'){revokePermission(R);return}else if(a==='owned'||a==='personal')this.start(R,a==='owned');else if(a==='all'){const report=RMAP[this.editing],level=t.dataset.l;this.dims[level]=report.dims.find(x=>x.n===level).v.filter(value=>!this.roleValues(report,level,value).length);this.err=''}else if(a==='none')this.dims[t.dataset.l]=[];else if(a==='cancel'){const d=this.editing;this.editing=null;this.err='';this.advance(d)}
 else if(a==='confirm'){const r=RMAP[this.editing];if(r.shared!=='fixed'){const personal=unlockedDims(this.person(),r,Object.fromEntries(Object.entries(this.dims).filter(([level])=>this.on[level]!==false)));
  const em=r.dims.filter(l=>l.v&&this.on[l.n]!==false&&!(personal[l.n]||[]).length&&!l.v.some(value=>this.roleValues(r,l.n,value).length));
