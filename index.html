@@ -1303,14 +1303,16 @@ function renderPermissionSearch(openRoles=false){
  const showRoles=roleMode&&openRoles;
  $('pmRoleToggle').setAttribute('aria-expanded',String(showRoles));
  if(roleMode?!showRoles:!input.value.trim()){container.innerHTML='';return}
- const matches=matchingPermissionTargets(permissionTargets(A.pmMode,PEOPLE,DIRECTORY,ROLES),input.value);
+ const targets=permissionTargets(A.pmMode,PEOPLE,DIRECTORY,ROLES),selected=targets.find(t=>t.id===pmTarget());
+ if(!openRoles&&selected&&input.value===selected.label){container.innerHTML='';return}
+ const matches=matchingPermissionTargets(targets,selected&&input.value===selected.label?'':input.value);
  container.innerHTML=matches.length?matches.map(target=>'<button type="button" class="rp-sm" data-permission-target="'+esc(target.id)+'">'+esc(target.label)+'</button>').join(''):'<div class="muted" role="status">No matches found.</div>';
  container.querySelectorAll('[data-permission-target]').forEach(button=>button.onclick=()=>{
   if(A.role!=='admin')return;
   const key=A.pmMode==='person'?'pmUser':'pmRole';
   if(A[key]!==button.dataset.permissionTarget)resetPermissionDraft();
   A[key]=button.dataset.permissionTarget;
-  input.value='';renderPerm();input.focus();
+  input.value=button.textContent;renderPerm();input.focus();
  });
 }
 function renderPerm(){
@@ -1324,7 +1326,8 @@ function renderPerm(){
  $('pmTargetSearch').classList.toggle('pm-role-dropdown',!userMode);
  $('pmRoleToggle').classList.toggle('hidden',userMode);
  const selected=permissionTargets(A.pmMode,PEOPLE,DIRECTORY,ROLES).find(target=>target.id===pmTarget());
- $('pmSelection').textContent=selected?'Selected: '+selected.label:'';
+ search.value=selected?selected.label:'';
+ $('pmSelection').textContent='';$('pmSelection').classList.add('hidden');
  const role=pmRole();
  $('pmMembers').innerHTML=!userMode&&role?'<details><summary>Role Members ('+role.members.length+')</summary><div class="rp-row" style="margin-top:8px">'+role.members.map(member=>'<span class="rp-bd">'+esc(member)+'</span>').join('')+'</div></details>':'';
  $('pmEmpty').classList.toggle('hidden',!!selected);
