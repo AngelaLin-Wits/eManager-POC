@@ -15,7 +15,7 @@
 /* Report Access module */
 .small{font-size:12px}.rp-page{width:100%;max-width:none;margin:16px 0;padding:0 12px 70px;color:#172a4c;font-size:13px}
 .rp-picker-toolbar{display:grid;gap:6px;margin:0 0 10px}
-.rp-picker-toolbar .rp-row,.rp-copy-row{gap:6px}
+.rp-picker-toolbar .rp-row,.rp-copy-row{gap:8px}.rp-picker-toolbar .rp-role-bar:not(:empty){padding-bottom:8px;border-bottom:1px solid #dce5f1}.rp-picker-toolbar .rp-role-bar:empty{display:none}.rp-selected-row{align-items:center;margin-top:3px}
 .rp-toolbar-end{margin-left:auto}
 .rp-copy-row{display:flex;align-items:center;flex-wrap:wrap;min-width:0}
 .rp-copy-label{display:inline-flex;align-items:center;gap:5px}
@@ -638,7 +638,7 @@ rolesBar(){
  const roles=user?ROLES.filter(role=>!role.everyone&&role.members.includes(user)):[];
  return '<div class="rp-row rp-role-bar">'+(user?'<b>Roles</b><span class="muted">'+esc(user)+'</span>'+
   (roles.length?roles.map(role=>'<button type="button" class="rp-sm" data-a="highlight-role" data-role="'+esc(role.id)+'" aria-pressed="'+(this.highlightedRole===role.id)+'">'+esc(role.name)+'</button>').join(''):'<span class="muted">No roles assigned</span>'):'')+
-  reportTagLegend(this.host.id+'-tag-legend')+'</div>';
+  '</div>';
 }
 roleValues(report,level,value){
  return inheritedRoles(this.person(),report).filter(entry=>(entry.role.perms[report.id][level]||[]).includes(value)).map(entry=>entry.name);
@@ -692,8 +692,9 @@ render(){
  const copy=this.allowCopy||grantCopy?this.copyControls('top','Copy All Reports','copyall',copyDescription):'';
  if(this.rolePerson!==this.person()){this.rolePerson=this.person();this.highlightedRole=''}
  this.host.innerHTML='<div class="rp-picker-toolbar">'+this.rolesBar()+
-  '<div class="rp-copy-row"><button type="button" class="rp-sm" data-a="open-list" aria-haspopup="dialog">'+this.listLabel+' ('+this.list.length+')</button>'+copy+'</div>'+
-  (grantCopy?this.grantCopyReview():this.requestCopyFeedback())+'</div>'+
+  (copy?'<div class="rp-copy-row">'+copy+'</div>':'')+
+  (grantCopy?this.grantCopyReview():this.requestCopyFeedback())+
+  '<div class="rp-row rp-selected-row"><button type="button" class="primary rp-sm" data-a="open-list" aria-haspopup="dialog">'+this.listLabel+' ('+this.list.length+')</button>'+reportTagLegend(this.host.id+'-tag-legend')+'</div></div>'+
   this.cards()+(this.editing
    ?'<dialog class="rp-picker-dialog" aria-label="Dimension Access"><div class="rp-picker-workspace"><div>'+this.panel()+'</div></div></dialog>'
    :this.listOpen
