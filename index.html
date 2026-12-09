@@ -28,7 +28,7 @@
 .rp-copy-review .help-panel{margin:6px 0 0}
 .rp-copy-editor{margin-bottom:8px}
 .rp-toolbar-popover{position:fixed;inset:auto;margin:0;margin-top:4px;position-area:block-end span-inline-end;position-try-fallbacks:flip-inline,flip-block,flip-block flip-inline;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:10px;background:#fff;color:inherit;border:1px solid #cbd9f0;border-radius:6px;box-shadow:0 4px 12px #0002;overflow:auto}
-.rp-legend.rp-toolbar-popover{width:440px;margin:4px 0 0;position-area:block-end span-inline-start}
+.rp-legend.rp-toolbar-popover{width:440px;margin:4px 0 0;position-area:block-end span-inline-end}
 .rp-legend.rp-toolbar-popover:popover-open{display:flex}
 .rp-legend.rp-toolbar-popover:not(:popover-open){display:none}
 .rp-legend-item .rp-bd{flex:none}
@@ -581,7 +581,7 @@ function helpPanel(title, body){
  return '<details class="help-panel">'+ '<summary><span>'+esc(title)+'</span><span class="help-panel-toggle" aria-hidden="true"><span class="help-panel-show">Show</span><span class="help-panel-hide">Hide</span><span class="help-panel-chevron"></span></span></summary>' +body+'</details>';
 }
 function reportTagLegend(id){
- return '<button type="button" class="rp-sm rp-toolbar-end" popovertarget="'+id+'">Tag Legend</button>'+
+ return '<button type="button" class="rp-sm rp-copy-help-trigger" aria-label="Tag Legend" title="Tag Legend" popovertarget="'+id+'">i</button>'+
   '<div id="'+id+'" class="rp-legend rp-toolbar-popover" popover="auto" role="region" aria-label="Tag Legend">'+
   Object.entries(REPORT_TAGS).map(([key,[,,description]])=>
    '<span class="rp-legend-item">'+reportTag(key)+' '+esc(description)+'</span>').join('')+'</div>';
@@ -692,7 +692,7 @@ render(){
  const copy=this.allowCopy||grantCopy?this.copyControls('top','Copy All Reports','copyall',copyDescription):'';
  if(this.rolePerson!==this.person()){this.rolePerson=this.person();this.highlightedRole=''}
  this.host.innerHTML='<div class="rp-picker-toolbar">'+this.rolesBar()+
-  '<div class="rp-copy-row">'+copy+'<button type="button" class="rp-sm rp-toolbar-end" data-a="open-list" aria-haspopup="dialog">'+this.listLabel+' ('+this.list.length+')</button></div>'+
+  '<div class="rp-copy-row"><button type="button" class="rp-sm" data-a="open-list" aria-haspopup="dialog">'+this.listLabel+' ('+this.list.length+')</button>'+copy+'</div>'+
   (grantCopy?this.grantCopyReview():this.requestCopyFeedback())+'</div>'+
   this.cards()+(this.editing
    ?'<dialog class="rp-picker-dialog" aria-label="Dimension Access"><div class="rp-picker-workspace"><div>'+this.panel()+'</div></div></dialog>'
