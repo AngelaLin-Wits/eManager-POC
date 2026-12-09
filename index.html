@@ -694,7 +694,7 @@ render(){
  this.host.innerHTML='<div class="rp-picker-toolbar">'+this.rolesBar()+
   '<div class="rp-copy-row">'+copy+'<button type="button" class="rp-sm rp-toolbar-end" data-a="open-list" aria-haspopup="dialog">'+this.listLabel+' ('+this.list.length+')</button></div>'+
   (grantCopy?this.grantCopyReview():this.requestCopyFeedback())+'</div>'+
-  this.cards()+this.listHtml()+(this.editing
+  this.cards()+(this.allowCopy?'':this.listHtml())+(this.editing
    ?'<dialog class="rp-picker-dialog" aria-label="Dimension Access"><div class="rp-picker-workspace"><div>'+this.panel()+'</div>'+this.listHtml(false)+'</div></dialog>'
    :this.listOpen
     ?this.listDialog()
