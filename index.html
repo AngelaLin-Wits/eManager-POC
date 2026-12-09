@@ -905,7 +905,7 @@ approvals.map(a=>'<tr><td><b>Owner Review</b>'+(a.why?'<div class="muted small">
 '<tr><td><b>Grant Access</b></td><td>'+esc(i.grantOperator||'System')+'</td><td>'+stBadge(myProvisionStatus(i))+'</td><td>'+esc(i.grantTime||'—')+'</td></tr></tbody></table></div><div class="detail"><label>Final Access Status</label><div>'+stBadge(myProvisionStatus(i))+' '+esc(i.status==='Completed'?'Access granted':i.status==='Provision Failed'?'Access not granted — waiting for System Admin to retry':closed?'Access not granted — '+i.status:i.status==='Pending Provisioning'?'Access not granted — automatic provisioning in progress':'Access not granted — waiting for approvals')+'</div></div>';
 }
 function openMyProgress(i){
-const w=dlgHtml('Approval Progress — '+i.report,'<div class="detail"><label>Request ID</label><div>'+esc(i.reqId)+'</div></div><div class="detail"><label>Report</label><div>'+esc(i.report)+'</div></div>' +myProgressHtml(i)+(A.role==='admin'?requestActivity(i):''),'<button data-close-progress>Close</button>');
+const w=dlgHtml('Approval Progress — '+i.report,'<div class="detail"><label>Request ID</label><div>'+esc(i.reqId)+'</div></div><div class="detail"><label>Report</label><div>'+esc(i.report)+'</div></div>' +myProgressHtml(i),'<button data-close-progress>Close</button>');
 w.querySelector('.rp-dialog').style.width='min(860px,94vw)';
 w.querySelector('[data-close-progress]').onclick=()=>w.remove();
 bindLogRows(w);
