@@ -1090,27 +1090,28 @@ function renderReview(c){
   filter('id','Request ID',new Map(queue.map(item=>[item.reqId,item.reqId])))+
   filter('date','Apply Date',new Map(queue.map(item=>[item.date,item.date])))+'</div></div>';
  const counts=selectedRows.length+' selected in this view'+(hiddenCount?' · '+hiddenCount+' selected outside this view':'');
- c.innerHTML=(queue.length?controls:'')+(rows.length?'<div class="table-wrap"><table class="rp-review"><colgroup><col style="width:16%"><col style="width:12%"><col style="width:24%"><col style="width:20%"><col style="width:28%"></colgroup><thead><tr><th>Applicant Name</th><th>Apply Date</th><th>Report</th><th>Requested Access</th><th>Review</th></tr></thead><tbody>'+
+ c.innerHTML=(queue.length?controls:'')+(queue.length?'<div class="actions"><span class="muted" role="status">'+counts+'</span><button class="primary" data-submit-decisions'+(selectedRows.length?'':' disabled')+'>Allow Selected ('+selectedRows.length+')</button></div>':'')+(rows.length?'<div class="table-wrap"><table class="rp-review"><colgroup><col style="width:4%"><col style="width:16%"><col style="width:12%"><col style="width:24%"><col style="width:24%"><col style="width:20%"></colgroup><thead><tr><th aria-label="Select for approval"></th><th>Applicant Name</th><th>Apply Date</th><th>Report</th><th>Requested Access</th><th>Review</th></tr></thead><tbody>'+
  rows.map(item=>{
   const selected=A.decisions[item.rid]||'';
   const reviewNotes=admin?['System Admin intervention']:item.approvals.filter(a=>reviewerRole(a,item,A.ownerAs))
    .map(a=>(a.owner===A.ownerAs?'':'Delegate of '+a.owner+' — ')+(a.why||'Owner of this report'));
   const otherReviewers=item.approvals.filter(a=>!reviewerRole(a,item,A.ownerAs)&&a.owner!==A.ownerAs);
-  const options=[['allow','Allow'],['reject','Reject']].map(([value,label])=>
+  const options=[['reject','Reject']].map(([value,label])=>
    '<button type="button" data-decision="'+item.rid+'" data-choice="'+value+'" aria-pressed="'+(selected===value)+'">'+label+'</button>').join('');
-  return '<tr><td>'+esc(applicantName(item.applicant))+'<div class="muted small">'+esc(item.applicant)+'</div></td><td>'+esc(item.date)+'</td>'+
+  return '<tr><td style="text-align:center"><input type="checkbox" aria-label="Select for approval '+esc(item.reqId+' '+item.report)+'" data-review-select="'+item.rid+'"'+(selected==='allow'?' checked':'')+'></td><td>'+esc(applicantName(item.applicant))+'<div class="muted small">'+esc(item.applicant)+'</div></td><td>'+esc(item.date)+'</td>'+
    '<td>'+esc(item.report)+'<div class="muted small">'+esc(item.reqId)+'</div><div class="small">Why you: '+esc(reviewNotes.join('; '))+'</div>'+
    (otherReviewers.length?'<div class="muted small">Other reviewers · '+esc(otherReviewers.map(a=>a.owner+': '+a.status).join(', '))+'</div>':'')+'</td>'+
    '<td class="rp-wrap">'+(item.same?'<div>'+esc(item.same)+'</div>':'')+item.lines.map(line=>'<div class="rp-line">'+esc(line)+'</div>').join('')+'</td>'+
    '<td><div class="rp-row rp-review-options" role="group" aria-label="Decision for '+esc(item.reqId+' '+item.report)+'">'+options+'</div>'+
    (selected==='reject'?'<textarea aria-label="Rejection reason for '+esc(item.reqId+' '+item.report)+'" placeholder="Rejection reason (required)" rows="2" data-review-note="'+item.rid+'" required>'+esc(A.reviewNotes[item.rid]||'')+'</textarea><button type="button" class="danger rp-sm" data-confirm-reject="'+item.rid+'">Confirm Reject</button>':'')+'</td></tr>';
  }).join('')+'</tbody></table></div>':'<div class="panel muted">'+(queue.length?'No requests match these filters.':'No requests waiting for this owner.')+'</div>')+
- (queue.length?'<div class="actions"><span class="muted" role="status">'+counts+'</span><button class="primary" data-submit-decisions'+(selectedRows.length?'':' disabled')+'>Allow Selected ('+selectedRows.length+')</button></div>':'')+
+ 
  (A.revErr?'<div class="rp-err" role="alert">'+esc(A.revErr)+'</div>':'');
  c.querySelectorAll('[data-review-filter]').forEach(el=>el.onchange=()=>{
   const key=el.dataset.reviewFilter;A.reviewFilter[key]=el.value;A.revErr='';
   renderAccess();c.querySelector('[data-review-filter="'+key+'"]')?.focus();
  });
+ c.querySelectorAll('[data-review-select]').forEach(box=>box.onchange=()=>{const id=box.dataset.reviewSelect;A.decisions[id]=box.checked?'allow':'';delete A.reviewNotes[id];A.revErr='';renderAccess();const next=document.querySelector('[data-review-select="'+id+'"]');next?.focus()});
  c.querySelectorAll('[data-decision]').forEach(button=>button.onclick=()=>{
   const {decision:id,choice}=button.dataset;
   A.decisions[id]=A.decisions[id]===choice?'':choice;if(choice!=='reject'||!A.decisions[id])delete A.reviewNotes[id];
