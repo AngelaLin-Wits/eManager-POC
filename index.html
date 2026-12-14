@@ -129,7 +129,7 @@
 </form>
 
 <div class="table-wrap"><table><thead><tr><th>Operation Time (UTC+8)</th><th>Operator AD</th><th>Functional Area</th><th>Action Type</th><th>Weight</th><th>Target</th><th>Description</th><th>Result</th></tr></thead><tbody id="lrows"></tbody></table></div><div class="foot"><span id="lcount"></span><span id="lpager"></span></div></section>
-<section id="exports" class="hidden"><div class="panel"><details class="help-panel"><summary><span>Failed Task Retry Rules</span><span class="help-panel-toggle" aria-hidden="true"><span class="help-panel-show">Show</span><span class="help-panel-hide">Hide</span><span class="help-panel-chevron"></span></span></summary><div class="notice"><strong>Failed Task Retry (Proposed)</strong> creates a new Task ID, keeps the failed task, and links the tasks through Retry From. The retry rules are pending confirmation. This POC simulates exports.</div></details><div class="filters">
+<section id="exports" class="hidden"><div class="access-tabs" id="exportViews" style="margin-bottom:14px"><button id="scheduledJobsTab">Scheduled Jobs</button><button id="exportTasksTab">Export Tasks</button></div><div id="scheduledJobs" class="panel"></div><div id="exportTasks" class="panel hidden"><details class="help-panel"><summary><span>Failed Task Retry Rules</span><span class="help-panel-toggle" aria-hidden="true"><span class="help-panel-show">Show</span><span class="help-panel-hide">Hide</span><span class="help-panel-chevron"></span></span></summary><div class="notice"><strong>Failed Task Retry (Proposed)</strong> creates a new Task ID, keeps the failed task, and links the tasks through Retry From. The retry rules are pending confirmation. This POC simulates exports.</div></details><div class="filters">
 <div class="field"><label>Task Status</label><select id="estatus"><option value="">All</option><option>Queued</option><option>Processing</option><option>Completed</option><option>Failed</option><option>Cancelled</option></select></div>
 <div class="field"><label>AD User</label><input id="euser" placeholder="Search AD account"></div>
 <div class="field"><label>Start Date</label><input id="estart" type="date"></div><div class="field"><label>End Date</label><input id="eend" type="date"></div>
@@ -166,7 +166,7 @@ function logDevice(ua){if(/ipad|tablet/i.test(ua))return 'Tablet';if(/mobile|iph
 function logReportId(x){return x.params?.reportId||x.params?.targetReportId||((x.action.startsWith('ADMIN_')&&x.params?.feature==='Report Management')?x.params.objectId:'')||''}
 let exportsData=[{id:'EXP-001',date:stamp(0),user:'WITS\\angela',report:'Sales by Region',type:'Excel',module:'Report',status:'Completed',progress:100,recordCount:8500,completed:stamp(0)},{id:'EXP-002',date:stamp(0),user:'WITS\\admin01',report:'OPEX Detail',type:'Excel',module:'Report',status:'Processing',progress:65,recordCount:null,completed:''},{id:'EXP-003',date:stamp(0),user:'WITS\\user02',report:'KPI Summary',type:'PDF',module:'Report',status:'Queued',progress:0,recordCount:null,completed:''},{id:'EXP-004',date:stamp(1),user:'WITS\\angela',report:'Hierarchy Report',type:'Excel',module:'Report',status:'Failed',progress:0,recordCount:null,completed:stamp(1)},{id:'EXP-005',date:stamp(2),user:'WITS\\admin01',report:'Card Summary',type:'Excel',module:'Card',status:'Cancelled',progress:0,recordCount:null,completed:stamp(2)}];
 let lpage=1,epage=1,ls=[],es=[];function notify(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3000)}
-function show(page){if(!canOpenFunction(page)){const next=firstBackend();if(!next){openHome();return}page=next}refreshFunctionNavigation();document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));const sec=['Source Type Settings','Report Path Settings','KPI Settings','Hierarchy Type Settings','Hierarchy Settings','Currency Settings','Region Currency Settings'].includes(page)?'masterSettings':page==='Announcement Management'?'announcements':page==='Card Settings'?'cardSettings':page==='Report Data Settings'?'rds':page;['logs','actionTypes','exports','access','roles','systemAdmins','functionPermissions','deleg','rds','cardSettings','announcements','masterSettings','etlJobs','placeholder'].forEach(x=>$(x).classList.toggle('hidden',x!==( ['logs','actionTypes','exports','access','roles','systemAdmins','functionPermissions','deleg','rds','cardSettings','announcements','masterSettings','etlJobs'].includes(sec)?sec:'placeholder')));$('title').textContent=page==='actionTypes'?'Action Type Settings':page==='logs'?'Log Viewer':page==='exports'?'Async Export Task Management':page==='access'?'Report Access Management':page==='functionPermissions'?'Function Permission Settings':page==='systemAdmins'?'System Admin Management':page==='roles'?'Role Management':page==='deleg'?'Approval Delegation':page;closeDrawer();if(page==='logs'){refreshActionOptions();renderLogs()}if(page==='actionTypes')renderActionTypes();if(page==='exports')renderExports();if(page==='access')renderAccess();if(page==='roles')renderRoles();if(page==='systemAdmins')renderSystemAdmins();if(page==='functionPermissions')renderFunctionPermissions();if(page==='deleg')renderDelegation();if(sec==='rds')renderRds();if(sec==='cardSettings')renderCardSettings();if(sec==='announcements')renderAnnouncements();if(sec==='masterSettings')renderMaster(page);if(sec==='etlJobs'){title.textContent='ETL Jobs';renderETL()}}
+function show(page){if(!canOpenFunction(page)){const next=firstBackend();if(!next){openHome();return}page=next}refreshFunctionNavigation();document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));const sec=['Source Type Settings','Report Path Settings','KPI Settings','Hierarchy Type Settings','Hierarchy Settings','Currency Settings','Region Currency Settings'].includes(page)?'masterSettings':page==='Announcement Management'?'announcements':page==='Card Settings'?'cardSettings':page==='Report Data Settings'?'rds':page;['logs','actionTypes','exports','access','roles','systemAdmins','functionPermissions','deleg','rds','cardSettings','announcements','masterSettings','etlJobs','placeholder'].forEach(x=>$(x).classList.toggle('hidden',x!==( ['logs','actionTypes','exports','access','roles','systemAdmins','functionPermissions','deleg','rds','cardSettings','announcements','masterSettings','etlJobs'].includes(sec)?sec:'placeholder')));$('title').textContent=page==='actionTypes'?'Action Type Settings':page==='logs'?'Log Viewer':page==='exports'?'Async Export Task Management':page==='access'?'Report Access Management':page==='functionPermissions'?'Function Permission Settings':page==='systemAdmins'?'System Admin Management':page==='roles'?'Role Management':page==='deleg'?'Approval Delegation':page;closeDrawer();if(page==='logs'){refreshActionOptions();renderLogs()}if(page==='actionTypes')renderActionTypes();if(page==='exports')openExportView('scheduled');if(page==='access')renderAccess();if(page==='roles')renderRoles();if(page==='systemAdmins')renderSystemAdmins();if(page==='functionPermissions')renderFunctionPermissions();if(page==='deleg')renderDelegation();if(sec==='rds')renderRds();if(sec==='cardSettings')renderCardSettings();if(sec==='announcements')renderAnnouncements();if(sec==='masterSettings')renderMaster(page);if(sec==='etlJobs'){title.textContent='ETL Jobs';renderETL()}}
 document.querySelectorAll('[data-page]').forEach(n=>n.onclick=()=>show(n.dataset.page));
 function dateValid(a,b,max){if(!a||!b){notify('Select a start date and an end date.');return false}const days=Math.round((Date.parse(b)-Date.parse(a))/86400000)+1;if(days<1||days>max){notify('Select a date range of 1 to '+max+' days, including both dates.');return false}return true}
 function pager(which,page,total){const pages=Math.max(1,Math.ceil(total/50));$(which+'pager').innerHTML='<button data-p="-1">Previous</button> &nbsp;'+page+' / '+pages+' &nbsp;<button data-p="1">Next</button>';$(which+'pager').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(which==='l'){lpage=Math.max(1,Math.min(pages,lpage+Number(b.dataset.p)));renderLogs(false)}else{epage=Math.max(1,Math.min(pages,epage+Number(b.dataset.p)));renderExports(false)}})}
@@ -247,13 +247,109 @@ $('dbody').innerHTML=Object.entries(fields).map(([k,v])=>'<div class="detail"><l
 $('drawer').classList.add('open')
 }
 function closeDrawer(){$('drawer').classList.remove('open')}$('close').onclick=closeDrawer;
-function renderExports(filter=true){if(filter){es=exportsData.filter(x=>(!$('estatus').value||x.status===$('estatus').value)&&(!$('euser').value||x.user.toLowerCase().includes($('euser').value.toLowerCase()))&&x.date.slice(0,10)>=$('estart').value&&x.date.slice(0,10)<=$('eend').value&&(!$('ereport').value||x.report.toLowerCase().includes($('ereport').value.toLowerCase()))&&(!$('etype').value||x.type===$('etype').value)&&(!$('emodule').value||x.module===$('emodule').value));epage=1}es.sort((a,b)=>b.date.localeCompare(a.date));$('erows').innerHTML=es.slice((epage-1)*50,epage*50).map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+esc(x.date)+'</td><td>'+esc(x.user)+'</td><td>'+esc(x.report)+'</td><td>'+esc(x.recordCount==null?'—':Number(x.recordCount).toLocaleString('en-US'))+'</td><td>'+esc(x.retryFrom||'—')+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.module)+'</td><td><span class="status '+esc(x.status)+'">'+esc(x.status)+'</span></td><td>'+esc(x.completed||'—')+'</td><td>'+(['Queued','Processing'].includes(x.status)?'<button class="danger" data-cancel="'+esc(x.id)+'">Cancel</button>':x.status==='Failed'?'<button data-retry="'+esc(x.id)+'">Retry</button>':'—')+'</td></tr>').join('')||'<tr><td colspan="11" class="empty">No tasks found</td></tr>';$('erows').querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>cancelTask(b.dataset.cancel));$('erows').querySelectorAll('[data-retry]').forEach(b=>b.onclick=()=>retryTask(b.dataset.retry));$('ecount').textContent='Total '+es.length+' records';pager('e',epage,es.length)}
+
+const scheduledJobs=[
+  {id:'HF-01',source:'Hangfire',name:'Daily sales export',report:'Sales by Region',schedule:'Daily 09:00',time:'09:00:00',status:'Failed',ssis:''},
+  {id:'HF-02',source:'Hangfire',name:'OPEX export',report:'OPEX Detail',schedule:'Daily 08:30',time:'08:30:00',status:'Running',ssis:''},
+  {id:'SQL-01',source:'SQL',name:'Refresh hierarchy snapshot',report:'',schedule:'Daily 06:00',time:'06:00:00',status:'Succeeded',ssis:'SSIS-HIERARCHY-01'},
+  {id:'SQL-02',source:'SQL',name:'Refresh KPI summary',report:'KPI Summary',schedule:'Daily 07:00',time:'07:00:00',status:'Succeeded',ssis:''}
+];
+function scheduleTimestamp(date=new Date()){
+  return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(date);
+}
+scheduledJobs.forEach(job=>{
+  const today=scheduleTimestamp().slice(0,10);
+  const first=new Date(today+'T00:00:00Z');
+  first.setUTCDate(1);
+  job.runs=[];
+  for(const day=new Date(today+'T00:00:00Z');day>=first;day.setUTCDate(day.getUTCDate()-1)){
+    const at=day.toISOString().slice(0,10)+' '+job.time;
+    if(at>scheduleTimestamp())continue;
+    const status=job.runs.length?'Succeeded':job.status;
+    job.runs.push({at,status,note:status==='Failed'?'Sample export timeout':''});
+  }
+});
+function openExportView(view){
+  const tasks=view==='tasks'&&A.role==='admin';
+  $('exportViews').classList.toggle('hidden',A.role!=='admin');
+  $('scheduledJobsTab').classList.toggle('selected',!tasks);
+  $('exportTasksTab').classList.toggle('selected',tasks);
+  $('scheduledJobs').classList.toggle('hidden',tasks);
+  $('exportTasks').classList.toggle('hidden',!tasks);
+  closeDrawer();
+  if(tasks)renderExports();
+  else renderScheduledJobs();
+}
+$('scheduledJobsTab').onclick=()=>openExportView('scheduled');
+$('exportTasksTab').onclick=()=>openExportView('tasks');
+function renderScheduledJobs(){
+  const admin=A.role==='admin', host=$('scheduledJobs');
+  const rows=scheduledJobs.map(job=>{
+    const last=job.runs[0];
+    const action=(key,label)=>'<button data-job="'+job.id+'" data-job-action="'+key+'">'+label+'</button>';
+    const operations=[action('detail','Detail')];
+    if(admin){
+      if(last?.status==='Failed')operations.push(action('retry','Retry'));
+      if(['Queued','Running'].includes(last?.status))operations.push(action('cancel','Cancel'));
+      operations.push(action('binding','Edit SSIS Binding'));
+    }
+    return '<tr>'+[job.source,job.name,job.report||'—',job.schedule,last?.at||'—',last?.status||'Not Run Yet',job.ssis||'—'].map(value=>'<td>'+esc(value)+'</td>').join('')+'<td>'+operations.join(' ')+'</td></tr>';
+  }).join('');
+  host.innerHTML='<div class="request-toolbar"><strong>Scheduled Jobs</strong><span class="muted">Total '+scheduledJobs.length+' schedules · Demo data</span></div><div style="overflow:auto"><table><thead><tr><th>Job Source</th><th>Job Name</th><th>Report Name</th><th>Schedule (UTC+8)</th><th>Last Run Time</th><th>Last Run Status</th><th>SSIS Binding ID</th><th>Actions</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  host.querySelectorAll('[data-job]').forEach(button=>{
+    button.onclick=()=>handleScheduledJob(scheduledJobs.find(job=>job.id===button.dataset.job),button.dataset.jobAction);
+  });
+}
+function showScheduledHistory(job){
+  $('dtitle').textContent=job.name+' — Execution History';
+  const today=scheduleTimestamp().slice(0,10);
+  $('dbody').innerHTML='<p>'+esc(job.source+' · '+job.schedule+' (UTC+8)')+'</p><p>SSIS Binding ID: '+esc(job.ssis||'—')+'</p><form id="scheduleHistoryFilter"><label>From <input name="from" type="date" required value="'+today.slice(0,8)+'01"></label> <label>To <input name="to" type="date" required value="'+today+'"></label> <button type="submit">Search</button></form><p id="scheduleHistoryMessage" role="status"></p><table><thead><tr><th>Run Time</th><th>Status</th><th>Details</th></tr></thead><tbody id="scheduleHistoryRows"></tbody></table>';
+  const form=$('scheduleHistoryFilter');
+  function refresh(){
+    const from=form.elements.namedItem('from').value,to=form.elements.namedItem('to').value;
+    if(from>to){$('scheduleHistoryMessage').textContent='Start date must be on or before end date.';return}
+    $('scheduleHistoryMessage').textContent='';
+    $('scheduleHistoryRows').innerHTML=job.runs.filter(run=>run.at.slice(0,10)>=from&&run.at.slice(0,10)<=to).map(run=>'<tr><td>'+esc(run.at)+'</td><td>'+esc(run.status)+'</td><td>'+esc(run.note||'—')+'</td></tr>').join('')||'<tr><td colspan="3">No executions in this date range.</td></tr>';
+  }
+  form.onsubmit=event=>{event.preventDefault();refresh()};
+  refresh();
+  $('drawer').classList.add('open');
+}
+function handleScheduledJob(job,action){
+  if(!job||!canOpenFunction('exports'))return;
+  if(action==='detail'){showScheduledHistory(job);return}
+  if(A.role!=='admin')return;
+  if(action==='binding'){
+    const dialog=dlgHtml('Edit SSIS Binding — '+job.name,'<label>SSIS Binding ID <input id="scheduledSsisBinding" value="'+esc(job.ssis)+'"></label>','<button class="primary" data-save>Save</button><button data-close>Cancel</button>');
+    dialog.querySelector('[data-close]').onclick=()=>dialog.remove();
+    dialog.querySelector('[data-save]').onclick=()=>{
+      if(A.role!=='admin')return;
+      job.ssis=dialog.querySelector('input').value.trim();
+      dialog.remove();
+      renderScheduledJobs();
+    };
+    return;
+  }
+  const run=job.runs[0];
+  const retry=action==='retry'&&run?.status==='Failed';
+  const cancel=action==='cancel'&&['Queued','Running'].includes(run?.status);
+  if(!retry&&!cancel)return;
+  const label=retry?'Retry':'Cancel';
+  askDialog(label+' Run','Simulate '+label.toLowerCase()+' for '+job.name+'?',label,()=>{
+    if(A.role!=='admin'||job.runs[0]!==run)return;
+    if(retry)job.runs.unshift({at:scheduleTimestamp(),status:'Queued',note:'Retry of '+run.at});
+    else{run.status='Cancelled';run.note='Cancelled by System Admin'}
+    renderScheduledJobs();
+  });
+}
+
+function renderExports(filter=true){if(A.role!=='admin')return;if(filter){es=exportsData.filter(x=>(!$('estatus').value||x.status===$('estatus').value)&&(!$('euser').value||x.user.toLowerCase().includes($('euser').value.toLowerCase()))&&x.date.slice(0,10)>=$('estart').value&&x.date.slice(0,10)<=$('eend').value&&(!$('ereport').value||x.report.toLowerCase().includes($('ereport').value.toLowerCase()))&&(!$('etype').value||x.type===$('etype').value)&&(!$('emodule').value||x.module===$('emodule').value));epage=1}es.sort((a,b)=>b.date.localeCompare(a.date));$('erows').innerHTML=es.slice((epage-1)*50,epage*50).map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+esc(x.date)+'</td><td>'+esc(x.user)+'</td><td>'+esc(x.report)+'</td><td>'+esc(x.recordCount==null?'—':Number(x.recordCount).toLocaleString('en-US'))+'</td><td>'+esc(x.retryFrom||'—')+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.module)+'</td><td><span class="status '+esc(x.status)+'">'+esc(x.status)+'</span></td><td>'+esc(x.completed||'—')+'</td><td>'+(['Queued','Processing'].includes(x.status)?'<button class="danger" data-cancel="'+esc(x.id)+'">Cancel</button>':x.status==='Failed'?'<button data-retry="'+esc(x.id)+'">Retry</button>':'—')+'</td></tr>').join('')||'<tr><td colspan="11" class="empty">No tasks found</td></tr>';$('erows').querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>cancelTask(b.dataset.cancel));$('erows').querySelectorAll('[data-retry]').forEach(b=>b.onclick=()=>retryTask(b.dataset.retry));$('ecount').textContent='Total '+es.length+' records';pager('e',epage,es.length)}
 function nextExportId(){
  const next=Math.max(0,...exportsData.map(task=>Number(task.id.replace(/^EXP-/,''))||0))+1;
  return 'EXP-'+String(next).padStart(3,'0');
 }
-function retryTask(id){const original=exportsData.find(r=>r.id===id);if(!original||original.status!=='Failed')return;if(!confirm('Simulate retrying failed task '+id+'?\nThis creates a new queued task, keeps the original task, and records Retry From.'))return;const newId=nextExportId();exportsData.push({id:newId,date:tzTime(0),user:original.user,report:original.report,type:original.type,module:original.module,status:'Queued',progress:0,recordCount:null,completed:'',retryFrom:original.id});$('estatus').value='';renderExports();notify('Simulated retry task '+newId+' created from '+id+'.')}
-function cancelTask(id){const x=exportsData.find(r=>r.id===id);if(!x||!['Queued','Processing'].includes(x.status))return;if(!confirm('Simulate cancelling task '+id+'?'))return;x.status='Cancelled';x.completed=new Date().toISOString().slice(0,19).replace('T',' ');/* Export task actions are managed separately by the shared reporting platform; no eManager DOWNLOAD log. */renderExports();notify('Simulated cancellation of task '+id+'.')}
+function retryTask(id){if(A.role!=='admin')return;const original=exportsData.find(r=>r.id===id);if(!original||original.status!=='Failed')return;if(!confirm('Simulate retrying failed task '+id+'?\nThis creates a new queued task, keeps the original task, and records Retry From.'))return;const newId=nextExportId();exportsData.push({id:newId,date:tzTime(0),user:original.user,report:original.report,type:original.type,module:original.module,status:'Queued',progress:0,recordCount:null,completed:'',retryFrom:original.id});$('estatus').value='';renderExports();notify('Simulated retry task '+newId+' created from '+id+'.')}
+function cancelTask(id){if(A.role!=='admin')return;const x=exportsData.find(r=>r.id===id);if(!x||!['Queued','Processing'].includes(x.status))return;if(!confirm('Simulate cancelling task '+id+'?'))return;x.status='Cancelled';x.completed=new Date().toISOString().slice(0,19).replace('T',' ');/* Export task actions are managed separately by the shared reporting platform; no eManager DOWNLOAD log. */renderExports();notify('Simulated cancellation of task '+id+'.')}
 $('logFilters').onsubmit=event=>{
  event.preventDefault();
  if(!dateValid($('lstart').value,$('lend').value,31))return;
@@ -1424,12 +1520,13 @@ function renderRoles(){const fail=ROLES.some(r=>r.sync==='Failed');$('rmBanner')
 
 
 const FUNCTION_ROWS=[["Card Settings","Card Settings"],["Report Data Settings","Report Data Settings"],["Announcement Management","Announcement Management"],["Source Type Settings","Source Type Settings"],["Report Path Settings","Report Path Settings"],["KPI Settings","KPI Settings"],["Hierarchy Type Settings","Hierarchy Type Settings"],["Hierarchy Settings","Hierarchy Settings"],["Currency Settings","Currency Settings"],["Region Currency Settings","Region Currency Settings"],["etlJobs","ETL Jobs"],["logs","Log Viewer"],["actionTypes","Action Type Settings"],["exports","Async Export Task Management"],["roles","Role Management"],["systemAdmins","System Admin Management"],["functionPermissions","Function Permission Settings"]];
-const FUNCTION_PERMISSIONS=Object.fromEntries(FUNCTION_ROWS.map(([key])=>[key,{admin:true,owner:false,applicant:false}]));
+const FUNCTION_PERMISSIONS=Object.fromEntries(FUNCTION_ROWS.map(([key])=>[key,{admin:true,owner:key==='exports',applicant:key==='exports'}]));
 const protectedFunction=key=>['systemAdmins','functionPermissions'].includes(key);
-function canOpenFunction(key,role=A.role){return key!=='access'&&!!FUNCTION_PERMISSIONS[key]?.[role]&&(!protectedFunction(key)||role==='admin')}
+function canOpenFunction(key,role=A.role){return role==='admin'?key!=='access'&&!!FUNCTION_PERMISSIONS[key]?.admin:key==='exports'}
 function firstBackend(){return canOpenFunction('logs')?'logs':FUNCTION_ROWS.find(([key])=>canOpenFunction(key))?.[0]}
 function refreshFunctionNavigation(){
  document.querySelectorAll('[data-page]').forEach(n=>n.classList.toggle('hidden',['systemAdmins','functionPermissions'].includes(n.dataset.page)||!canOpenFunction(n.dataset.page)));
+ document.querySelectorAll('aside > .section, aside > .nav:not([data-page])').forEach(n=>n.classList.toggle('hidden',A.role!=='admin'));
  ['homeAdmin','rqAdmin'].forEach(id=>$(id).classList.toggle('hidden',!firstBackend()));
 }
 function renderFunctionPermissions(){
@@ -1437,7 +1534,7 @@ function renderFunctionPermissions(){
  const h=$('fpBody'),roles=['admin','owner','applicant'];
  let draft=structuredClone(FUNCTION_PERMISSIONS);
  const header='<thead><tr><th>Function Name</th><th>System Admin</th><th>Report Owner</th><th>User</th></tr></thead>';
- const cells=(key,label)=>'<tr><td>'+esc(label)+'</td>'+roles.map(role=>'<td><input type="checkbox" aria-label="'+esc(label+' '+role)+'" data-fp-key="'+esc(key)+'" data-fp-role="'+role+'"'+(draft[key][role]?' checked':'')+(protectedFunction(key)||(['access','deleg'].includes(key)&&role==='applicant')?' disabled':'')+'></td>').join('')+'</tr>';
+ const cells=(key,label)=>'<tr><td>'+esc(label)+'</td>'+roles.map(role=>'<td><input type="checkbox" aria-label="'+esc(label+' '+role)+'" data-fp-key="'+esc(key)+'" data-fp-role="'+role+'"'+(draft[key][role]?' checked':'')+(protectedFunction(key)||role!=='admin'?' disabled':'')+'></td>').join('')+'</tr>';
  h.innerHTML='<div class="panel"><h3>Frontend</h3><div class="table-wrap"><table>'+header+'<tbody>'+['Report Permissions','Requests'].map(t=>'<tr><td>'+t+'</td>'+roles.map(()=>'<td><input type="checkbox" checked disabled></td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="muted small">All users retain personal requests and personal access. Admin can manage other users and roles.</p></div><div class="panel"><h3>Backend</h3><div class="table-wrap"><table>'+header+'<tbody>'+FUNCTION_ROWS.map(([k,l])=>cells(k,l)).join('')+'</tbody></table></div><div class="actions"><button id="fpReset">Cancel Changes</button><button class="primary" id="fpSave">Save</button></div></div>'+activityHtml((p,r)=>r.action==='FUNCTION_PERMISSION_UPDATE'&&!!p.before);
  h.querySelectorAll('[data-fp-key]').forEach(x=>x.onchange=()=>{draft[x.dataset.fpKey][x.dataset.fpRole]=x.checked});
  $('fpReset').onclick=renderFunctionPermissions;
@@ -1587,5 +1684,5 @@ function rdsDialog(id){
 }
 $('rdsCreate').onclick=()=>rdsDialog();
 
-syncOwnerSelectors();refreshFunctionNavigation();if(!firstBackend())openHome();
+syncOwnerSelectors();openHome();
 </script><script src="card-settings.js"></script><script src="report-settings.js"></script><script src="master-settings.js"></script><script src="hierarchy-settings.js"></script><script src="filter-settings.js"></script><script src="etl-jobs.js"></script><script src="report-detail.js"></script></body></html>
