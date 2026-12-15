@@ -310,7 +310,7 @@ function showScheduledHistory(job){
     '<div class="field"><label for="historyTo">To</label><input id="historyTo" name="to" type="date" required value="'+today+'"></div>'+
     '<div class="field" style="align-self:end"><button type="submit" class="primary">Search</button> <button type="button" id="historyThisMonth">This Month</button></div>'+
     '</div></form><p id="scheduleHistoryMessage" class="muted" role="status"></p>'+
-    '<div style="overflow:auto"><table><thead><tr><th>Run Time (UTC+8)</th><th>Status</th><th>Details</th></tr></thead><tbody id="scheduleHistoryRows"></tbody></table></div>','<button type="button" data-close-history>Close</button>');
+    '<div style="overflow:auto"><table style="width:100%;min-width:440px;table-layout:fixed"><colgroup><col style="width:176px"><col style="width:105px"><col></colgroup><thead><tr><th>Run Time (UTC+8)</th><th>Status</th><th>Details</th></tr></thead><tbody id="scheduleHistoryRows"></tbody></table></div>','<button type="button" data-close-history>Close</button>');
   const panel=dialog.querySelector('[role="dialog"]');
   panel.style.width='min(740px, 94vw)';
   const body=dialog.querySelector('.rp-mbody');
@@ -326,7 +326,7 @@ function showScheduledHistory(job){
     }
     const runs=job.runs.filter(run=>run.at.slice(0,10)>=from&&run.at.slice(0,10)<=to);
     $('scheduleHistoryMessage').textContent=runs.length+' executions';
-    $('scheduleHistoryRows').innerHTML=runs.map(run=>'<tr><td style="white-space:nowrap">'+esc(run.at)+'</td><td>'+esc(run.status)+'</td><td>'+esc(run.note||'—')+'</td></tr>').join('')||'<tr><td colspan="3">No executions in this date range.</td></tr>';
+    $('scheduleHistoryRows').innerHTML=runs.map(run=>'<tr><td style="white-space:nowrap">'+esc(run.at)+'</td><td>'+esc(run.status)+'</td><td style="overflow-wrap:anywhere">'+esc(run.note||'—')+'</td></tr>').join('')||'<tr><td colspan="3">No executions in this date range.</td></tr>';
   }
   const close=()=>{dialog.remove();trigger?.focus()};
   dialog.querySelector('[data-x]').onclick=close;
