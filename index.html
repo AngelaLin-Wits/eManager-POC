@@ -301,19 +301,37 @@ function renderScheduledJobs(){
   });
 }
 function showScheduledHistory(job){
-  $('dtitle').textContent=job.name+' — Execution History';
-  const today=scheduleTimestamp().slice(0,10);
-  $('dbody').innerHTML='<p>'+esc(job.source+' · '+job.schedule+' (UTC+8)')+'</p>'+(job.source==='SQL'?'<p>SSIS Binding ID: '+esc(job.ssis||'—')+'</p>':'')+'<form id="scheduleHistoryFilter"><label>From <input name="from" type="date" required value="'+today.slice(0,8)+'01"></label> <label>To <input name="to" type="date" required value="'+today+'"></label> <button type="submit">Search</button></form><p id="scheduleHistoryMessage" role="status"></p><table><thead><tr><th>Run Time</th><th>Status</th><th>Details</th></tr></thead><tbody id="scheduleHistoryRows"></tbody></table>';
-  const form=$('scheduleHistoryFilter');
+  const host=$('scheduledJobs'), today=scheduleTimestamp().slice(0,10), monthStart=today.slice(0,8)+'01';
+  const meta=[job.source,job.schedule+' (UTC+8)',job.report,job.source==='SQL'&&job.ssis?'SSIS Binding ID: '+job.ssis:''].filter(Boolean);
+  host.innerHTML='<div class="request-toolbar"><button type="button" id="backToScheduledJobs">← Back to Scheduled Jobs</button></div>'+
+    '<h3 style="margin:16px 0 4px">'+esc(job.name)+' — Execution History</h3><p class="muted" style="margin:0 0 16px">'+esc(meta.join(' · '))+'</p>'+
+    '<form id="scheduleHistoryFilter"><div class="filters">'+
+    '<div class="field"><label for="historyFrom">From</label><input id="historyFrom" name="from" type="date" required value="'+monthStart+'"></div>'+
+    '<div class="field"><label for="historyTo">To</label><input id="historyTo" name="to" type="date" required value="'+today+'"></div>'+
+    '<div class="field" style="align-self:end"><button type="submit" class="primary">Search</button> <button type="button" id="historyThisMonth">This Month</button></div>'+
+    '</div></form><p id="scheduleHistoryMessage" class="muted" role="status"></p>'+
+    '<div style="overflow:auto"><table><thead><tr><th>Run Time (UTC+8)</th><th>Status</th><th>Details</th></tr></thead><tbody id="scheduleHistoryRows"></tbody></table></div>';
+  const form=$('scheduleHistoryFilter'), fromInput=$('historyFrom'), toInput=$('historyTo');
   function refresh(){
-    const from=form.elements.namedItem('from').value,to=form.elements.namedItem('to').value;
-    if(from>to){$('scheduleHistoryMessage').textContent='Start date must be on or before end date.';return}
-    $('scheduleHistoryMessage').textContent='';
-    $('scheduleHistoryRows').innerHTML=job.runs.filter(run=>run.at.slice(0,10)>=from&&run.at.slice(0,10)<=to).map(run=>'<tr><td>'+esc(run.at)+'</td><td>'+esc(run.status)+'</td><td>'+esc(run.note||'—')+'</td></tr>').join('')||'<tr><td colspan="3">No executions in this date range.</td></tr>';
+    const from=fromInput.value,to=toInput.value;
+    if(from>to){
+      $('scheduleHistoryMessage').textContent='Start date must be on or before end date.';
+      $('scheduleHistoryRows').innerHTML='';
+      return;
+    }
+    const runs=job.runs.filter(run=>run.at.slice(0,10)>=from&&run.at.slice(0,10)<=to);
+    $('scheduleHistoryMessage').textContent=runs.length+' executions';
+    $('scheduleHistoryRows').innerHTML=runs.map(run=>'<tr><td style="white-space:nowrap">'+esc(run.at)+'</td><td>'+esc(run.status)+'</td><td>'+esc(run.note||'—')+'</td></tr>').join('')||'<tr><td colspan="3">No executions in this date range.</td></tr>';
   }
+  $('backToScheduledJobs').onclick=()=>{
+    renderScheduledJobs();
+    host.querySelector('[data-job="'+job.id+'"][data-job-action="detail"]')?.focus();
+  };
+  $('historyThisMonth').onclick=()=>{fromInput.value=monthStart;toInput.value=today;refresh()};
   form.onsubmit=event=>{event.preventDefault();refresh()};
   refresh();
-  $('drawer').classList.add('open');
+  $('backToScheduledJobs').focus();
+  window.scrollTo(0,0);
 }
 function handleScheduledJob(job,action){
   if(!job||!canOpenFunction('exports'))return;
