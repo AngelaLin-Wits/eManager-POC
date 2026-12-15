@@ -295,22 +295,27 @@ function renderScheduledJobs(){
     }
     return '<tr>'+[job.source,job.name,job.report||'—',job.schedule,last?.at||'—',last?.status||'Not Run Yet',job.ssis||'—'].map(value=>'<td>'+esc(value)+'</td>').join('')+'<td>'+operations.join(' ')+'</td></tr>';
   }).join('');
-  host.innerHTML='<div class="request-toolbar"><strong>Scheduled Jobs</strong><span class="muted">Total '+scheduledJobs.length+' schedules · Hangfire API sample and SQL schedules</span></div><div style="overflow:auto"><table><thead><tr><th>Job Source</th><th>Job Name</th><th>Report Name</th><th>Schedule (UTC+8)</th><th>Last Run Time</th><th>Last Run Status</th><th>SSIS Binding ID</th><th>Actions</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  host.innerHTML='<div class="request-toolbar"><strong>Scheduled Jobs</strong><span class="muted">Total '+scheduledJobs.length+' schedules · Demo data</span>'+(admin?'<button type="button" id="addSqlJob" class="primary" style="margin-left:auto">Add SQL Job</button>':'')+'</div><div style="overflow:auto"><table><thead><tr><th>Job Source</th><th>Job Name</th><th>Report Name</th><th>Schedule (UTC+8)</th><th>Last Run Time</th><th>Last Run Status</th><th>SSIS Binding ID</th><th>Actions</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  if(admin)$('addSqlJob').onclick=openAddSqlJob;
   host.querySelectorAll('[data-job]').forEach(button=>{
     button.onclick=()=>handleScheduledJob(scheduledJobs.find(job=>job.id===button.dataset.job),button.dataset.jobAction);
   });
 }
 function showScheduledHistory(job){
-  const host=$('scheduledJobs'), today=scheduleTimestamp().slice(0,10), monthStart=today.slice(0,8)+'01';
+  const trigger=document.activeElement, today=scheduleTimestamp().slice(0,10), monthStart=today.slice(0,8)+'01';
   const meta=[job.source,job.schedule+' (UTC+8)',job.report,job.source==='SQL'&&job.ssis?'SSIS Binding ID: '+job.ssis:''].filter(Boolean);
-  host.innerHTML='<div class="request-toolbar"><button type="button" id="backToScheduledJobs">← Back to Scheduled Jobs</button></div>'+
-    '<h3 style="margin:16px 0 4px">'+esc(job.name)+' — Execution History</h3><p class="muted" style="margin:0 0 16px">'+esc(meta.join(' · '))+'</p>'+
+  const dialog=dlgHtml(job.name+' — Execution History', '<p class="muted" style="margin:0 0 12px">'+esc(meta.join(' · '))+'</p>'+
     '<form id="scheduleHistoryFilter"><div class="filters">'+
     '<div class="field"><label for="historyFrom">From</label><input id="historyFrom" name="from" type="date" required value="'+monthStart+'"></div>'+
     '<div class="field"><label for="historyTo">To</label><input id="historyTo" name="to" type="date" required value="'+today+'"></div>'+
     '<div class="field" style="align-self:end"><button type="submit" class="primary">Search</button> <button type="button" id="historyThisMonth">This Month</button></div>'+
     '</div></form><p id="scheduleHistoryMessage" class="muted" role="status"></p>'+
-    '<div style="overflow:auto"><table><thead><tr><th>Run Time (UTC+8)</th><th>Status</th><th>Details</th></tr></thead><tbody id="scheduleHistoryRows"></tbody></table></div>';
+    '<div style="overflow:auto"><table><thead><tr><th>Run Time (UTC+8)</th><th>Status</th><th>Details</th></tr></thead><tbody id="scheduleHistoryRows"></tbody></table></div>','<button type="button" data-close-history>Close</button>');
+  const panel=dialog.querySelector('[role="dialog"]');
+  panel.style.width='min(740px, 94vw)';
+  const body=dialog.querySelector('.rp-mbody');
+  body.style.maxHeight='65vh';
+  body.style.overflow='auto';
   const form=$('scheduleHistoryFilter'), fromInput=$('historyFrom'), toInput=$('historyTo');
   function refresh(){
     const from=fromInput.value,to=toInput.value;
@@ -323,15 +328,44 @@ function showScheduledHistory(job){
     $('scheduleHistoryMessage').textContent=runs.length+' executions';
     $('scheduleHistoryRows').innerHTML=runs.map(run=>'<tr><td style="white-space:nowrap">'+esc(run.at)+'</td><td>'+esc(run.status)+'</td><td>'+esc(run.note||'—')+'</td></tr>').join('')||'<tr><td colspan="3">No executions in this date range.</td></tr>';
   }
-  $('backToScheduledJobs').onclick=()=>{
-    renderScheduledJobs();
-    host.querySelector('[data-job="'+job.id+'"][data-job-action="detail"]')?.focus();
-  };
+  const close=()=>{dialog.remove();trigger?.focus()};
+  dialog.querySelector('[data-x]').onclick=close;
+  dialog.querySelector('[data-close-history]').onclick=close;
+  dialog.onkeydown=event=>{if(event.key==='Escape')close()};
   $('historyThisMonth').onclick=()=>{fromInput.value=monthStart;toInput.value=today;refresh()};
   form.onsubmit=event=>{event.preventDefault();refresh()};
   refresh();
-  $('backToScheduledJobs').focus();
-  window.scrollTo(0,0);
+  dialog.querySelector('[data-x]').focus();
+}
+function openAddSqlJob(){
+  if(A.role!=='admin')return;
+  const dialog=dlgHtml('Add SQL Job',
+    '<form id="addSqlJobForm"><p class="muted">Add an existing SQL job to monitoring.</p>'+
+    '<div class="field"><label for="sqlJobName">SQL Job Name</label><input id="sqlJobName" name="job" required maxlength="128"></div>'+
+    '<div class="field"><label for="sqlJobReport">Report Name (Optional)</label><input id="sqlJobReport" name="report" maxlength="128"></div>'+
+    '<div class="field"><label for="sqlJobSchedule">Schedule (Optional)</label><input id="sqlJobSchedule" name="schedule" placeholder="Daily 09:00" maxlength="80"></div>'+
+    '<div class="field"><label for="sqlJobBinding">SSIS Binding ID (Optional)</label><input id="sqlJobBinding" name="ssis" maxlength="128"></div>'+
+    '<p id="sqlJobError" role="alert"></p></form>',
+    '<button type="submit" form="addSqlJobForm" class="primary">Save</button><button type="button" data-cancel-new-sql>Cancel</button>');
+  const form=dialog.querySelector('form'), input=form.elements.namedItem('job');
+  dialog.querySelector('[data-cancel-new-sql]').onclick=()=>dialog.remove();
+  form.onsubmit=event=>{
+    event.preventDefault();
+    if(A.role!=='admin')return;
+    const name=input.value.trim();
+    const duplicate=scheduledJobs.some(job=>job.source==='SQL'&&job.name.toLowerCase()===name.toLowerCase());
+    if(!name||duplicate){
+      dialog.querySelector('[role="alert"]').textContent=duplicate?'This SQL job is already monitored.':'Enter the SQL job name.';
+      input.focus();
+      return;
+    }
+    const field=key=>form.elements.namedItem(key).value.trim();
+    scheduledJobs.push({id:'SQL-local-'+scheduledJobs.length,source:'SQL',name,report:field('report'),schedule:field('schedule')||'—',ssis:field('ssis'),runs:[]});
+    dialog.remove();
+    renderScheduledJobs();
+    $('addSqlJob').focus();
+  };
+  input.focus();
 }
 function handleScheduledJob(job,action){
   if(!job||!canOpenFunction('exports'))return;
