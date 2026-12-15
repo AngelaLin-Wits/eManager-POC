@@ -291,11 +291,11 @@ function renderScheduledJobs(){
     if(admin){
       if(last?.status==='Failed')operations.push(action('retry','Retry'));
       if(['Queued','Running'].includes(last?.status))operations.push(action('cancel','Cancel'));
-      operations.push(action('binding','Edit SSIS Binding'));
+      if(job.source==='SQL')operations.push(action('binding','Edit SSIS Binding'));
     }
     return '<tr>'+[job.source,job.name,job.report||'—',job.schedule,last?.at||'—',last?.status||'Not Run Yet',job.ssis||'—'].map(value=>'<td>'+esc(value)+'</td>').join('')+'<td>'+operations.join(' ')+'</td></tr>';
   }).join('');
-  host.innerHTML='<div class="request-toolbar"><strong>Scheduled Jobs</strong><span class="muted">Total '+scheduledJobs.length+' schedules · Demo data</span></div><div style="overflow:auto"><table><thead><tr><th>Job Source</th><th>Job Name</th><th>Report Name</th><th>Schedule (UTC+8)</th><th>Last Run Time</th><th>Last Run Status</th><th>SSIS Binding ID</th><th>Actions</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  host.innerHTML='<div class="request-toolbar"><strong>Scheduled Jobs</strong><span class="muted">Total '+scheduledJobs.length+' schedules · Hangfire API sample and SQL schedules</span></div><div style="overflow:auto"><table><thead><tr><th>Job Source</th><th>Job Name</th><th>Report Name</th><th>Schedule (UTC+8)</th><th>Last Run Time</th><th>Last Run Status</th><th>SSIS Binding ID</th><th>Actions</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
   host.querySelectorAll('[data-job]').forEach(button=>{
     button.onclick=()=>handleScheduledJob(scheduledJobs.find(job=>job.id===button.dataset.job),button.dataset.jobAction);
   });
@@ -303,7 +303,7 @@ function renderScheduledJobs(){
 function showScheduledHistory(job){
   $('dtitle').textContent=job.name+' — Execution History';
   const today=scheduleTimestamp().slice(0,10);
-  $('dbody').innerHTML='<p>'+esc(job.source+' · '+job.schedule+' (UTC+8)')+'</p><p>SSIS Binding ID: '+esc(job.ssis||'—')+'</p><form id="scheduleHistoryFilter"><label>From <input name="from" type="date" required value="'+today.slice(0,8)+'01"></label> <label>To <input name="to" type="date" required value="'+today+'"></label> <button type="submit">Search</button></form><p id="scheduleHistoryMessage" role="status"></p><table><thead><tr><th>Run Time</th><th>Status</th><th>Details</th></tr></thead><tbody id="scheduleHistoryRows"></tbody></table>';
+  $('dbody').innerHTML='<p>'+esc(job.source+' · '+job.schedule+' (UTC+8)')+'</p>'+(job.source==='SQL'?'<p>SSIS Binding ID: '+esc(job.ssis||'—')+'</p>':'')+'<form id="scheduleHistoryFilter"><label>From <input name="from" type="date" required value="'+today.slice(0,8)+'01"></label> <label>To <input name="to" type="date" required value="'+today+'"></label> <button type="submit">Search</button></form><p id="scheduleHistoryMessage" role="status"></p><table><thead><tr><th>Run Time</th><th>Status</th><th>Details</th></tr></thead><tbody id="scheduleHistoryRows"></tbody></table>';
   const form=$('scheduleHistoryFilter');
   function refresh(){
     const from=form.elements.namedItem('from').value,to=form.elements.namedItem('to').value;
@@ -320,6 +320,7 @@ function handleScheduledJob(job,action){
   if(action==='detail'){showScheduledHistory(job);return}
   if(A.role!=='admin')return;
   if(action==='binding'){
+    if(job.source!=='SQL')return;
     const dialog=dlgHtml('Edit SSIS Binding — '+job.name,'<label>SSIS Binding ID <input id="scheduledSsisBinding" value="'+esc(job.ssis)+'"></label>','<button class="primary" data-save>Save</button><button data-close>Cancel</button>');
     dialog.querySelector('[data-close]').onclick=()=>dialog.remove();
     dialog.querySelector('[data-save]').onclick=()=>{
