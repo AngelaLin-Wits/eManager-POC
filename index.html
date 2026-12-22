@@ -106,6 +106,8 @@
 .rp-selected-row .rp-selected-trigger{position:fixed;bottom:20px;left:20px;z-index:30;padding:9px 16px;min-height:42px;font-size:16px;font-weight:700;border:1px solid #17438d;box-shadow:0 2px 6px #18385e40}
 .rp-selected-row .rp-selected-trigger:focus{outline:none}
 .rp-selected-row .rp-selected-trigger:focus-visible{outline:2px solid #f6c445;outline-offset:2px}
+#homeCards li[data-sector-child]{padding-inline-start:26px;background:#f1f3f5}
+.home-sector-toggle{margin-inline-start:auto;border:0;background:transparent;color:#315675;font-weight:700;cursor:pointer}
 </style></head><body>
 <header><button type="button" class="home-link" aria-label="eManager — Home">◩ <b>eManager</b></button><div class="rp-hright"><span class="viewAsSlot"></span><span>ⓔⓜ &nbsp; Backend Console</span></div></header>
 <aside><div class="back" id="backHome">Back to Home</div><div class="section">Quick Links</div><div class="nav">Sales by Region (Classic)</div><div class="nav">Sales by Region (Premium)</div><div class="section">Settings</div><div class="nav" data-page="Card Settings">Card Settings</div><div class="nav" data-page="Report Data Settings">Report Data Settings</div><div class="nav" data-page="Announcement Management">Announcement Management</div><div class="nav" data-page="Source Type Settings">Source Type Settings</div><div class="nav" data-page="Report Path Settings">Report Path Settings</div><div class="nav" data-page="KPI Settings">KPI Settings</div><div class="nav" data-page="Hierarchy Type Settings">Hierarchy Type Settings</div><div class="nav" data-page="Hierarchy Settings">Hierarchy Settings</div><div class="nav" data-page="Currency Settings">Currency Settings</div><div class="nav" data-page="Region Currency Settings">Region Currency Settings</div><div class="section">Operations</div><div class="nav" data-page="etlJobs">ETL Jobs</div><div class="section">Administration</div><div class="nav active" data-page="logs">Log Viewer</div><div class="nav" data-page="actionTypes">Action Type Settings</div><div class="nav" data-page="exports">Async Export Task Management</div><div class="nav hidden" data-page="systemAdmins">System Admin Management</div><div class="nav hidden" data-page="functionPermissions">Function Permission Settings</div></aside>
@@ -438,7 +440,14 @@ const homeGroups=[
 ['Others & Downloads',['Power BI Platform','RBU Quota Platform','SBU Quota Platform']]
 ];
 const homeColumns=[[0,1,2],[3,4,5],[6,7],[8,9,10]];
-$('homeCards').innerHTML=homeColumns.map(column=>'<div>'+column.map(i=>'<div class="home-card"><h3>'+esc(homeGroups[i][0])+'　➤</h3><ul>'+homeGroups[i][1].map(name=>'<li><input type="checkbox" aria-label="Favorite '+esc(name)+'"><button class="home-rlink" data-report="'+esc(name)+'">'+esc(name)+'</button></li>').join('')+'</ul></div>').join('')+'</div>').join('');
+const salesBySectorChildren=['Sales By Sector - IoT Automation','Sales By Sector - Intelligent Systems','Sales By Sector - Embedded','Sales By Sector - iService','Sales By Sector - WISE-IoT'];
+const salesBySectorName='Sales By Sector';
+let salesBySectorExpanded=true;
+function homeReportRow(name,parent=false,child=false){
+ return '<li'+(parent?' data-sector-parent':child?' data-sector-child':'')+'><input type="checkbox" aria-label="Favorite '+esc(name)+'">'+
+  (parent?'<button class="home-rlink" data-sector-toggle aria-expanded="true">'+esc(name)+'</button><button type="button" class="home-sector-toggle" data-sector-toggle aria-label="Collapse Sales By Sector">×</button>':'<button class="home-rlink" data-report="'+esc(name)+'">'+esc(name)+'</button>')+'</li>';
+}
+$('homeCards').innerHTML=homeColumns.map(column=>'<div>'+column.map(i=>'<div class="home-card"><h3>'+esc(homeGroups[i][0])+'　➤</h3><ul>'+homeGroups[i][1].map(name=>name===salesBySectorName?homeReportRow(name,true)+salesBySectorChildren.map(child=>homeReportRow(child,false,true)).join(''):homeReportRow(name)).join('')+'</ul></div>').join('')+'</div>').join('');
 function openHome(){refreshFunctionNavigation();$('homeIdentity').textContent='Signed in as '+personLabel(ME);$('requestView').classList.remove('on');document.querySelector('header').style.display='none';document.querySelector('aside').style.display='none';$('consoleView').style.display='none';$('homeView').classList.add('on');closeDrawer();window.scrollTo(0,0)}
 function openConsole(page){$('requestView').classList.remove('on');$('homeView').classList.remove('on');document.querySelector('header').style.display='flex';document.querySelector('aside').style.display='block';$('consoleView').style.display='block';show(page);window.scrollTo(0,0)}
 $('homeLogout').onclick=()=>{if(confirm('Simulate signing out?'))notify('Sign-out simulated. The POC is disconnected from authentication services.')};$('backHome').onclick=openHome;document.querySelectorAll('.home-link').forEach(button=>button.onclick=openHome);$('homeAdmin').onclick=()=>{const page=firstBackend();if(page)openConsole(page)};
@@ -448,7 +457,7 @@ let ME='WITS\\user01';const ADMIN='WITS\\admin01',O3='user03@example.com',O5='us
 const REG=['APAC','EMEA','Americas','Japan'],SBU=['SBU-A','SBU-B','SBU-C'];
 let rSeq=0;const rp=(name,owners,extra)=>Object.assign({id:'x'+(++rSeq),name,owners:owners||[O3],dims:[]},extra||{});const rk=(names,owners)=>names.map(n=>rp(n,owners));
 const CATALOG=[
-{name:'Daily Sales Flash',col:0,reports:[rp('Sales By Sector',[O5],{kids:rk(['Sales By Sector - IoT Automation','Sales By Sector - Intelligent Systems','Sales By Sector - Embedded','Sales By Sector - iService','Sales By Sector - WISE-IoT'],[O5])}),{id:'prd',name:'Sales by Product',owners:[O5],dims:[{n:'Product Group',v:['IoT','Embedded','Automation']},{n:'Region',v:REG}]},{id:'reg',name:'Sales by Region',owners:[O5],dims:[{n:'Region',v:REG},{n:'Entity',v:['USA','Germany','Taiwan','China']}]},{id:'sec',name:'My Sales Force',owners:[O5],dims:[{n:'Region',v:REG},{n:'Sector',v:['Manufacturing','Medical','Retail']}]},rp('Sales by Product (2027)',[O5]),rp('Sales by Region (2027)',[O5]),rp('My Sales Force (2027)',[O5]),{id:'innocore',name:'Advantech-INNOCORE',owners:[],dims:[{n:'Region',v:REG}]}]},
+{name:'Daily Sales Flash',col:0,reports:[rp('Sales By Sector',[O5],{kids:rk(salesBySectorChildren,[O5])}),{id:'prd',name:'Sales by Product',owners:[O5],dims:[{n:'Product Group',v:['IoT','Embedded','Automation']},{n:'Region',v:REG}]},{id:'reg',name:'Sales by Region',owners:[O5],dims:[{n:'Region',v:REG},{n:'Entity',v:['USA','Germany','Taiwan','China']}]},{id:'sec',name:'My Sales Force',owners:[O5],dims:[{n:'Region',v:REG},{n:'Sector',v:['Manufacturing','Medical','Retail']}]},rp('Sales by Product (2027)',[O5]),rp('Sales by Region (2027)',[O5]),rp('My Sales Force (2027)',[O5]),{id:'innocore',name:'Advantech-INNOCORE',owners:[],dims:[{n:'Region',v:REG}]}]},
 {name:'BU Scorecard',col:0,reports:[{id:'sbus',name:'SBU Scorecard',owners:[O3],dims:[{n:'SBU',v:SBU}]},{id:'rbus',name:'RBU Scorecard',owners:[O3],dims:[{n:'Region',v:REG}]},rp('IoTMart Scorecard'),rp('MBR',[O3],{open:true,kids:rk(['ISG2','iMS'])})]},
 {name:'Sales & Marketing',col:0,reports:[rp('IoTMart/AOnline Dashboard',[O5],{unknownKids:true}),rp('A-Connect Performance Dashboard',[O5])]},
 {name:'WWBO Dashboard',col:0,reports:[rp('WWBO Dashboard',[O5]),rp('CRM Dashboard',[O5]),rp('Online Sales Force',[O5],{kids:rk(['Sales Performance','Commerce Insights'],[O5])}),rp('Channel Sales Force',[O5],{kids:rk(['CSF - Overview','CSF - IA','CSF - iSystem','CSF - Embedded','CSF - iCity Service & Retail','CSF - iHealthcare'],[O5])})]},
@@ -473,7 +482,7 @@ const COPY_LABEL={'WITS\\MaryLi':'Sales, APAC','WITS\\user12':'Sales, APAC','WIT
 const DIRECTORY=[...Object.keys(COPY_LABEL).map(ad=>({ad,dept:COPY_LABEL[ad]})),...Array.from({length:30},(_,i)=>i+30).map(n=>({ad:'WITS\\user'+n,dept:['Sales, APAC','Sales, EMEA','Finance','Supply Chain','HR'][n%5]}))].map(u=>Object.assign(u,{email:u.ad.split('\\')[1]+'@example.com'}));
 const PERMS={
 'WITS\\MaryLi':{reg:{Region:['APAC','Japan'],Entity:['Taiwan','China']},prd:{'Product Group':['IoT','Embedded'],Region:['APAC']},sec:{Region:['Japan'],Sector:['Medical','Retail']},sbus:{SBU:['SBU-A','SBU-B']},rbus:{Region:['APAC']},risk:{Region:['Japan'],SBU:['SBU-C']}},
-'WITS\\user01':{fin:{},prod:{'Product Line':['Consumer IoT'],Region:['APAC']},aci:{},invmat:{}},
+'WITS\\user01':{fin:{},prod:{'Product Line':['Consumer IoT'],Region:['APAC']},aci:{},invmat:{},doh:{Function:['Operations']}},
 'WITS\\user12':{reg:{Region:['APAC','EMEA'],Entity:['Taiwan','China']},sec:{Region:['APAC'],Sector:['Manufacturing','Medical']},prd:{'Product Group':['IoT'],Region:['APAC']},fin:{},invov:{SBU:['SBU-A']},prod:{'Product Line':['Consumer IoT','Industrial IoT'],Region:['APAC','EMEA']},invfix:{},gf:{},pl:{},innocore:{Region:['APAC']}},
 'WITS\\user14':{reg:{Region:['EMEA'],Entity:['Germany']},sec:{Region:['EMEA'],Sector:['Retail']},scmr:{Region:['EMEA']}},
 'WITS\\user16':{scms:{SBU:['SBU-A','SBU-B']},scmr:{Region:['APAC']},aci:{}},
@@ -1365,7 +1374,9 @@ function updateHomeCards(){
  $('homeFavorites').setAttribute('aria-pressed',homeEntry==='My Favorite');
  $('homeAll').setAttribute('aria-pressed',homeEntry==='All');
  $('homeCards').querySelectorAll('li').forEach(li=>{
-  li.classList.toggle('hidden',homeEntry==='My Favorite'&&!li.querySelector('input').checked);
+  const favorite=li.querySelector('input').checked;
+  const childFavorite=li.hasAttribute('data-sector-parent')&&[...$('homeCards').querySelectorAll('[data-sector-child] input')].some(input=>input.checked);
+  li.classList.toggle('hidden',(li.hasAttribute('data-sector-child')&&!salesBySectorExpanded)||(homeEntry==='My Favorite'&&!favorite&&!childFavorite));
  });
 }
 $('homeFavorites').onclick=()=>{homeEntry='My Favorite';updateHomeCards()};
@@ -1444,6 +1455,17 @@ function openHomeReport(name){
  };
 }
 $('homeCards').addEventListener('click',e=>{
+ const toggle=e.target.closest('[data-sector-toggle]');
+ if(toggle){
+  salesBySectorExpanded=!salesBySectorExpanded;
+  const parent=$('homeCards').querySelector('[data-sector-parent]');
+  parent.querySelector('.home-rlink').setAttribute('aria-expanded',String(salesBySectorExpanded));
+  const icon=parent.querySelector('.home-sector-toggle');
+  icon.textContent=salesBySectorExpanded?'×':'+';
+  icon.setAttribute('aria-label',(salesBySectorExpanded?'Collapse ':'Expand ')+salesBySectorName);
+  updateHomeCards();
+  return;
+ }
  const button=e.target.closest('[data-report]');
  if(button)openHomeReport(button.dataset.report);
 });
