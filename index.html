@@ -985,6 +985,7 @@ requestCopyEntry(report,user){
  return {entry:{id:report.id,dims,on,copiedFrom:user,lines:linesFor(report,dims,on)}};
 }
 rememberRemoved(ids){const wanted=new Set(ids);this.list.forEach(entry=>{if(wanted.has(entry.id))this.removedDrafts.set(entry.id,structuredClone(entry))});this.list=this.list.filter(entry=>!wanted.has(entry.id))}
+removeDraft(id){this.list=this.list.filter(entry=>entry.id!==id);this.removedDrafts.delete(id)}
 clearSubmittedDrafts(){for(const entry of this.list)this.removedDrafts.delete(entry.id)}
 toggleCat(c){const kids=c.kids||[],ids=kids.map(k=>k.id),avail=kids.filter(k=>this.st(k)==='available'&&!this.queue.includes(k.id)&&k.id!==this.editing);if(!avail.length){this.rememberRemoved(ids);this.queue=this.queue.filter(id=>!ids.includes(id));if(ids.includes(this.editing))this.editing=null;return}const fresh=avail;fresh.filter(k=>!(needsDims(k)||k.shared==='fixed')).forEach(k=>this.list.push({id:k.id,dims:{},on:{},same:null,lines:linesFor(k,{},null)}));const p=fresh.filter(k=>needsDims(k)||k.shared==='fixed').map(k=>k.id);if(this.editing)this.queue.push(...p);else if(p.length){this.queue.push(...p.slice(1));this.start(RMAP[p[0]],false)}}
 change(e){const t=e.target,a=t.dataset.a;if(!a)return;const r=RMAP[t.dataset.id];if(a==='chk'){if(!t.checked&&this.list.some(x=>x.id===r.id)){this.rememberRemoved([r.id]);this.requestCopyResult=null;this.render();return}if(this.editing===r.id){this.editing=null;this.err=''}else this.start(r,false)}else if(a==='cat'){if(t.checked)this.kidsOpen[r.id]=true;this.toggleCat(r)}else if(a==='layer'){const l=t.dataset.l,R=RMAP[this.editing];this.on[l]=t.checked;if(!t.checked&&!R.shared)this.dims[l]=[]}else if(a==='val'){const l=t.dataset.l,v=t.dataset.v,s=this.dims[l]||[];const report=RMAP[this.editing];if(this.roleValues(report,l,v).length)return;this.dims[l]=t.checked?[...new Set([...s,v])]:s.filter(x=>x!==v);this.err='';
@@ -1013,11 +1014,11 @@ else if(a==='draft'){
  if(!draft)return;
  const w=dlgHtml('Added Report', '<p>'+esc(R.name)+'</p>'+draft.lines.map(line=>'<div>'+esc(line)+'</div>').join(''),'<button class="primary" data-edit>Edit</button><button class="danger" data-remove>Remove</button><button data-no>Close</button>');
  w.querySelector('[data-no]').onclick=()=>w.remove();
- w.querySelector('[data-remove]').onclick=()=>{this.rememberRemoved([draft.id]);w.remove();this.render()};
+ w.querySelector('[data-remove]').onclick=()=>{this.removeDraft(draft.id);w.remove();this.render()};
  w.querySelector('[data-edit]').onclick=()=>{this.editDraft(R,draft);w.remove();this.render()};
  return;
 }
-else if(a==='copyall'){if(this.grantCopy?.())this.copyForGrant();else this.copyAll()}else if(a==='edit'){const x=this.list.find(y=>y.id===R.id);this.editDraft(R,x)}else if(a==='remove')this.rememberRemoved([R.id]);else if(a==='submit'){this.onSubmit();return}this.render()}
+else if(a==='copyall'){if(this.grantCopy?.())this.copyForGrant();else this.copyAll()}else if(a==='edit'){const x=this.list.find(y=>y.id===R.id);this.editDraft(R,x)}else if(a==='remove')this.removeDraft(R.id);else if(a==='submit'){this.onSubmit();return}this.render()}
 copyAll(){
  const source=this.usel.top;
  if(!source)return;
