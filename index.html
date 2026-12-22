@@ -106,8 +106,8 @@
 .rp-selected-row .rp-selected-trigger{position:fixed;bottom:20px;left:20px;z-index:30;padding:9px 16px;min-height:42px;font-size:16px;font-weight:700;border:1px solid #17438d;box-shadow:0 2px 6px #18385e40}
 .rp-selected-row .rp-selected-trigger:focus{outline:none}
 .rp-selected-row .rp-selected-trigger:focus-visible{outline:2px solid #f6c445;outline-offset:2px}
-#homeCards li[data-sector-child]{padding-inline-start:26px;background:#f1f3f5}
-.home-sector-toggle{margin-inline-start:auto;border:0;background:transparent;color:#315675;font-weight:700;cursor:pointer}
+#homeCards li[data-home-parent]{padding-inline-start:26px;background:#f1f3f5}
+.home-group-toggle{margin-inline-start:auto;border:0;background:transparent;color:#315675;font-weight:700;cursor:pointer}
 </style></head><body>
 <header><button type="button" class="home-link" aria-label="eManager — Home">◩ <b>eManager</b></button><div class="rp-hright"><span class="viewAsSlot"></span><span>ⓔⓜ &nbsp; Backend Console</span></div></header>
 <aside><div class="back" id="backHome">Back to Home</div><div class="section">Quick Links</div><div class="nav">Sales by Region (Classic)</div><div class="nav">Sales by Region (Premium)</div><div class="section">Settings</div><div class="nav" data-page="Card Settings">Card Settings</div><div class="nav" data-page="Report Data Settings">Report Data Settings</div><div class="nav" data-page="Announcement Management">Announcement Management</div><div class="nav" data-page="Source Type Settings">Source Type Settings</div><div class="nav" data-page="Report Path Settings">Report Path Settings</div><div class="nav" data-page="KPI Settings">KPI Settings</div><div class="nav" data-page="Hierarchy Type Settings">Hierarchy Type Settings</div><div class="nav" data-page="Hierarchy Settings">Hierarchy Settings</div><div class="nav" data-page="Currency Settings">Currency Settings</div><div class="nav" data-page="Region Currency Settings">Region Currency Settings</div><div class="section">Operations</div><div class="nav" data-page="etlJobs">ETL Jobs</div><div class="section">Administration</div><div class="nav active" data-page="logs">Log Viewer</div><div class="nav" data-page="actionTypes">Action Type Settings</div><div class="nav" data-page="exports">Async Export Task Management</div><div class="nav hidden" data-page="systemAdmins">System Admin Management</div><div class="nav hidden" data-page="functionPermissions">Function Permission Settings</div></aside>
@@ -426,28 +426,7 @@ $('esearch').onclick=()=>{if(dateValid($('estart').value,$('eend').value,31))ren
 
 
 
-const homeGroups=[
-['Daily Sales Flash',['Sales By Sector','Sales by Product','Sales by Region','My Sales Force','Sales by Product (2027)','Sales by Region (2027)','Advantech-INNOCORE']],
-['BU Scorecard',['SBU Scorecard','RBU Scorecard','IoTMart Scorecard','MBR']],
-['Sales & Marketing',['IoTMart/AOnline Dashboard','A-Connect Performance Dashboard']],
-['Supply Chain Management',['SCM - SBU','SCM - RBU','Inventory','E2E-CDS Dashboard']],
-['Production',['MSI Scorecard','QA Scorecard','Operation Overview','RMA Scorecard']],
-['Procurement & CE',['Strategic Procurement Scorecard','Region Procurement Scorecard','Spot Buy']],
-['Finance',['Monthly P&L Reports','Financial Report','Global Finance Dashboard','Pricing Dashboard','OPEX Dashboard','Treasury Dashboard','FX Bulletin']],
-['Human Resource',['TCP','HR Dashboard – RBU']],
-['Corp Management & Development',['SBU Annual Business Plan','RBU Annual Business Plan','COE & MSU Annual Business Plan','ACI Dashboard','Co-Creation/DFSI/Phase III Incubation','IoT Supply Chain & Alliance','IoT Phase I Value Investment','Sector/Peers Performance']],
-['Governance',['BOD Portal']],
-['Others & Downloads',['Power BI Platform','RBU Quota Platform','SBU Quota Platform']]
-];
-const homeColumns=[[0,1,2],[3,4,5],[6,7],[8,9,10]];
 const salesBySectorChildren=['Sales By Sector - IoT Automation','Sales By Sector - Intelligent Systems','Sales By Sector - Embedded','Sales By Sector - iService','Sales By Sector - WISE-IoT'];
-const salesBySectorName='Sales By Sector';
-let salesBySectorExpanded=true;
-function homeReportRow(name,parent=false,child=false){
- return '<li'+(parent?' data-sector-parent':child?' data-sector-child':'')+'><input type="checkbox" aria-label="Favorite '+esc(name)+'">'+
-  (parent?'<button class="home-rlink" data-sector-toggle aria-expanded="true">'+esc(name)+'</button><button type="button" class="home-sector-toggle" data-sector-toggle aria-label="Collapse Sales By Sector">×</button>':'<button class="home-rlink" data-report="'+esc(name)+'">'+esc(name)+'</button>')+'</li>';
-}
-$('homeCards').innerHTML=homeColumns.map(column=>'<div>'+column.map(i=>'<div class="home-card"><h3>'+esc(homeGroups[i][0])+'　➤</h3><ul>'+homeGroups[i][1].map(name=>name===salesBySectorName?homeReportRow(name,true)+salesBySectorChildren.map(child=>homeReportRow(child,false,true)).join(''):homeReportRow(name)).join('')+'</ul></div>').join('')+'</div>').join('');
 function openHome(){refreshFunctionNavigation();$('homeIdentity').textContent='Signed in as '+personLabel(ME);$('requestView').classList.remove('on');document.querySelector('header').style.display='none';document.querySelector('aside').style.display='none';$('consoleView').style.display='none';$('homeView').classList.add('on');closeDrawer();window.scrollTo(0,0)}
 function openConsole(page){$('requestView').classList.remove('on');$('homeView').classList.remove('on');document.querySelector('header').style.display='flex';document.querySelector('aside').style.display='block';$('consoleView').style.display='block';show(page);window.scrollTo(0,0)}
 $('homeLogout').onclick=()=>{if(confirm('Simulate signing out?'))notify('Sign-out simulated. The POC is disconnected from authentication services.')};$('backHome').onclick=openHome;document.querySelectorAll('.home-link').forEach(button=>button.onclick=openHome);$('homeAdmin').onclick=()=>{const page=firstBackend();if(page)openConsole(page)};
@@ -473,6 +452,19 @@ const CATALOG=[
 {name:'Others & Downloads',col:3,reports:rk(['Power BI Platform','RBU Quota Platform','SBU Quota Platform','Budget OPEX Upload','RBU OPEX Rules Setting','SBU OPEX Rules Setting','Sales Force Quota Worksheet','Sales Team Setting','eManager Report Log Rank','Monthly Forecast','DownLoad Detail Info','EAI Report','Monthly Forecast(G.Sector)','Monthly Forecast(Product)','PD Forecast From CRM','Sales Team Forecast From CRM','DownLoad Detail Info V2'],[O3])},
 {name:'Jobs',col:3,reports:rk(['Security Listing','Job Schedule','Affiliate Job','ACI Job','HQ Job','Financial Report Job','IPDM Job','HR Job','eSCM Job','IPD Job','Auditing Job','GKA Job','MSU Job','RMA Job','WISEPaaS Job','CAPS KPI Job','Channel and KA Job'],[O3])}
 ];
+// These reports were already available to all users on Home.
+const homeOpenReports = {
+ 'Supply Chain Management': ['E2E-CDS Dashboard'],
+ Finance: ['OPEX Dashboard', 'Treasury Dashboard', 'FX Bulletin'],
+ 'Corp Management & Development': ['IoT Supply Chain & Alliance', 'IoT Phase I Value Investment', 'Sector/Peers Performance']
+};
+for (const group of CATALOG) {
+ for (const name of homeOpenReports[group.name] || []) {
+  const report = rp(name, [], {free:true});
+  group.reports.push(report);
+ }
+}
+
 const RMAP={};CATALOG.forEach(c=>c.reports.forEach(r=>{RMAP[r.id]=r;(r.kids||[]).forEach(k=>RMAP[k.id]=k)}));
 const isCategory=r=>!!(r.kids||r.unknownKids);
 const isFixedLevel=(report,name)=>!!report.masters?.some(source=>source.dims.split(',').some(level=>level.trim()===name));
@@ -1375,8 +1367,9 @@ function updateHomeCards(){
  $('homeAll').setAttribute('aria-pressed',homeEntry==='All');
  $('homeCards').querySelectorAll('li').forEach(li=>{
   const favorite=li.querySelector('input').checked;
-  const childFavorite=li.hasAttribute('data-sector-parent')&&[...$('homeCards').querySelectorAll('[data-sector-child] input')].some(input=>input.checked);
-  li.classList.toggle('hidden',(li.hasAttribute('data-sector-child')&&!salesBySectorExpanded)||(homeEntry==='My Favorite'&&!favorite&&!childFavorite));
+  const childFavorite=[...li.parentElement.querySelectorAll('[data-home-parent]')]
+   .some(child=>child.dataset.homeParent===li.dataset.homeId&&child.querySelector('input').checked);
+  li.classList.toggle('hidden',collapsedHomeGroups.has(li.dataset.homeParent)||(homeEntry==='My Favorite'&&!favorite&&!childFavorite));
  });
 }
 $('homeFavorites').onclick=()=>{homeEntry='My Favorite';updateHomeCards()};
@@ -1401,11 +1394,27 @@ $('simulateReturn').onclick=()=>{
  audit('SIMULATE_END',{operatorAd:ADMIN,simulatedAd},ADMIN);simulatedAd='';updateSimulateControls();
 };
 $('simulateAd').onkeydown=e=>{if(e.key==='Enter')$('simulateChange').click()};
-const homeReportIds=new Map(homeGroups.flatMap(([,names],group)=>names.map((name,i)=>[name,'HOME-'+(group+1)+'-'+(i+1)])));
+const collapsedHomeGroups = new Set();
+function homeReportRow(report, parentId = '') {
+ const name = esc(report.name);
+ const id = esc(report.id);
+ const group = report.kids?.length;
+ const control = group
+  ? '<button class="home-rlink" data-home-toggle aria-expanded="true">'+name+'</button>'+
+    '<button type="button" class="home-group-toggle" data-home-toggle aria-label="Collapse '+name+'">×</button>'
+  : '<button class="home-rlink" data-report="'+name+'">'+name+'</button>';
+ return '<li data-home-id="'+id+'"'+(parentId ? ' data-home-parent="'+esc(parentId)+'"' : '')+'>'+
+  '<input type="checkbox" aria-label="Favorite '+name+'">'+control+'</li>'+
+  (group ? report.kids.map(child=>homeReportRow(child, report.id)).join('') : '');
+}
+$('homeCards').innerHTML = [0,1,2,3].map(column => '<div>'+CATALOG
+ .filter(group => group.col === column)
+ .map(group => '<div class="home-card"><h3>'+esc(group.name)+'　➤</h3><ul>'+
+  group.reports.map(report => homeReportRow(report)).join('')+'</ul></div>').join('')+'</div>').join('');
 function openHomeReport(name){
  const report=Object.values(RMAP).find(r=>r.name===name&&!isCategory(r));
  const setting=RDS.find(r=>r.name===name&&r.status==='Enabled');
- const reportId=setting?.type==='Power BI Report'?setting.no:report?.id||setting?.id||homeReportIds.get(name);
+ const reportId=setting?.type==='Power BI Report'?setting.no:report?.id||setting?.id||Object.values(RMAP).find(r=>r.name===name)?.id;
  const sourceType=setting?.type==='Power BI Report'?'Power BI':name==='Power BI Platform'?'External Website':'Common Framework';
  const targetUrl=setting&&rdsLink(setting)||new URL('#report-'+encodeURIComponent(reportId),location.href).href;
  const user=simulatedAd||ops(), operator=simulatedAd?ADMIN:user;
@@ -1455,14 +1464,17 @@ function openHomeReport(name){
  };
 }
 $('homeCards').addEventListener('click',e=>{
- const toggle=e.target.closest('[data-sector-toggle]');
+ const toggle=e.target.closest('[data-home-toggle]');
  if(toggle){
-  salesBySectorExpanded=!salesBySectorExpanded;
-  const parent=$('homeCards').querySelector('[data-sector-parent]');
-  parent.querySelector('.home-rlink').setAttribute('aria-expanded',String(salesBySectorExpanded));
-  const icon=parent.querySelector('.home-sector-toggle');
-  icon.textContent=salesBySectorExpanded?'×':'+';
-  icon.setAttribute('aria-label',(salesBySectorExpanded?'Collapse ':'Expand ')+salesBySectorName);
+  const parent=toggle.closest('[data-home-id]');
+  const id=parent.dataset.homeId;
+  const expanded=collapsedHomeGroups.delete(id);
+  if(!expanded)collapsedHomeGroups.add(id);
+  const label=parent.querySelector('.home-rlink');
+  label.setAttribute('aria-expanded',String(expanded));
+  const icon=parent.querySelector('.home-group-toggle');
+  icon.textContent=expanded?'×':'+';
+  icon.setAttribute('aria-label',(expanded?'Collapse ':'Expand ')+label.textContent);
   updateHomeCards();
   return;
  }
