@@ -1054,7 +1054,7 @@ function renderRequest(){
 }
 document.querySelectorAll('[name="rqMode"]').forEach(input=>input.onchange=()=>{
  if(A.role!=='admin')return;
- const next=input.value,apply=()=>{A.rqMode=next;resetPermissionDraft();A.pmUser='';A.pmRole='';$('pmSearch').value='';renderRequest()};
+ const next=input.value,apply=()=>{A.rqMode=next;resetPermissionDraft();A.pmUser=next==='person'?ME:'';A.pmRole='';$('pmSearch').value='';renderRequest()};
  if(permPicker.list.length){document.querySelectorAll('[name="rqMode"]').forEach(x=>x.checked=x.value===A.rqMode);askDialog('Switch target','This will clear unsubmitted grants. Continue?','Switch',apply)}else apply();
 });
 function currentStepLegacy(i){if(i.status==='Pending Approval'){const p=currentApprovals(i).map(a=>a.owner),n=i.approvals.length;return'Waiting for '+p.join(', ')+(n>1?' ('+(n-p.length)+' of '+n+' approved)':'')}if(i.status==='Pending Provisioning')return'Automatic provisioning in progress';if(i.status==='Provision Failed')return'Grant failed; waiting for System Admin to retry'+(i.provisionError?' · '+i.provisionError:'');if(i.status==='Completed')return'Access granted '+i.grantTime;if(i.status==='Withdrawn')return'Withdrawn by applicant';const r=i.approvals.find(a=>a.status==='Rejected');return'Rejected by '+personLabel(r.by||r.owner)+' on '+r.time+(r.note?': '+r.note:'')}
