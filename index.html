@@ -1735,10 +1735,41 @@ function rdsDialog(id){
 $('rdsCreate').onclick=()=>rdsDialog();
 
 syncOwnerSelectors();
+// Seed the same synthetic history in Log Viewer and in a View Log tab.
+function seedPermissionHistory(){
+ const sample=(action,actor,params,days)=>{
+  audit(action,params,actor);
+  if(logs[0]?.action===action&&logs[0]?.params.requestId===params.requestId)logs[0].date=tzTime(days);
+ };
+ for(const [applicant,permissions] of Object.entries(PERMS)){
+  Object.entries(permissions).forEach(([id,dimensions],index)=>{
+   const report=RMAP[id];
+   if(!report)return;
+   const params={requestId:'RA-DEMO-'+applicant.split('\\').pop()+'-'+(index+1),applicant,reportId:id,reportName:report.name,dimensions};
+   sample('ACCESS_REQUEST_SUBMIT',applicant,params,3);
+   if(report.owners[0])sample('ACCESS_APPROVE',report.owners[0],params,2);
+   sample('ACCESS_GRANT','System',params,1);
+  });
+ }
+ for(const item of ITEMS){
+  const params={requestId:item.reqId,applicant:item.applicant,reportId:item.reportId,reportName:item.report,roleId:item.targetRoleId,roleName:item.targetRoleName};
+  sample('ACCESS_REQUEST_SUBMIT',item.submittedBy||item.applicant,params,2);
+  for(const approval of item.approvals||[]){
+   if(approval.status==='Approved')sample('ACCESS_APPROVE',approval.by||approval.owner,params,1);
+   if(approval.status==='Rejected')sample('ACCESS_REJECT',approval.by||approval.owner,{...params,reason:approval.note||''},1);
+  }
+ }
+ for(const role of ROLES.filter(entry=>!entry.everyone)){
+  for(const id of Object.keys(role.perms)){
+   const report=RMAP[id];
+   if(report)sample('ACCESS_GRANT','System',{requestId:'RA-DEMO-ROLE-'+role.id+'-'+id,roleId:role.id,roleName:role.name,reportId:id,reportName:report.name,dimensions:role.perms[id]},1);
+  }
+ }
+}
+seedPermissionHistory();
 const permissionLogTarget=new URLSearchParams(location.search).get('permissionLog');
 if(permissionLogTarget){
  setRole('admin');$('logPermissionTarget').value=permissionLogTarget;$('lmodule').value='Permission';
- audit('ACCESS_GRANT',{applicant:'WITS\\user01',reportName:'Sales by Region',requestId:'RA-DEMO-01'},'System','Permission');
  openConsole('logs');
 }else openHome();
 </script><script src="card-settings.js"></script><script src="report-settings.js"></script><script src="master-settings.js"></script><script src="hierarchy-settings.js"></script><script src="filter-settings.js"></script><script src="etl-jobs.js"></script><script src="report-detail.js"></script></body></html>
