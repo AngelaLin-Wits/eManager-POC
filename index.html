@@ -1394,16 +1394,18 @@ $('simulateReturn').onclick=()=>{
  audit('SIMULATE_END',{operatorAd:ADMIN,simulatedAd},ADMIN);simulatedAd='';updateSimulateControls();
 };
 $('simulateAd').onkeydown=e=>{if(e.key==='Enter')$('simulateChange').click()};
-const collapsedHomeGroups = new Set();
+const collapsedHomeGroups = new Set(CATALOG.flatMap(group =>
+ group.reports.filter(report => report.kids?.length).map(report => report.id)
+));
 function homeReportRow(report, parentId = '') {
  const name = esc(report.name);
  const id = esc(report.id);
  const group = report.kids?.length;
  const control = group
-  ? '<button class="home-rlink" data-home-toggle aria-expanded="true">'+name+'</button>'+
-    '<button type="button" class="home-group-toggle" data-home-toggle aria-label="Collapse '+name+'">×</button>'
+  ? '<button class="home-rlink" data-home-toggle aria-expanded="false">'+name+'</button>'+
+    '<button type="button" class="home-group-toggle" data-home-toggle aria-label="Expand '+name+'">+</button>'
   : '<button class="home-rlink" data-report="'+name+'">'+name+'</button>';
- return '<li data-home-id="'+id+'"'+(parentId ? ' data-home-parent="'+esc(parentId)+'"' : '')+'>'+
+ return '<li data-home-id="'+id+'"'+(parentId ? ' data-home-parent="'+esc(parentId)+'" class="hidden"' : '')+'>'+
   '<input type="checkbox" aria-label="Favorite '+name+'">'+control+'</li>'+
   (group ? report.kids.map(child=>homeReportRow(child, report.id)).join('') : '');
 }
