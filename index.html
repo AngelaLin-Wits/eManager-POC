@@ -103,6 +103,9 @@
 .help-panel[open]>summary .help-panel-chevron{transform:rotate(225deg);margin:3px 3px 0 0}
 .help-panel-body{padding:0 10px}
 @media (min-width:1100px){.request-inquiry table{width:100%;min-width:0;table-layout:fixed}.request-inquiry :is(td,th){white-space:normal;overflow-wrap:anywhere;padding:6px}.request-inquiry td:last-child .rp-row{flex-wrap:wrap}.request-inquiry th:last-child{width:95px}}
+.rp-selected-row .rp-selected-trigger{position:fixed;bottom:20px;left:20px;z-index:30;padding:9px 16px;min-height:42px;font-size:16px;font-weight:700;border:1px solid #17438d;box-shadow:0 2px 6px #18385e40}
+.rp-selected-row .rp-selected-trigger:focus{outline:none}
+.rp-selected-row .rp-selected-trigger:focus-visible{outline:2px solid #f6c445;outline-offset:2px}
 </style></head><body>
 <header><button type="button" class="home-link" aria-label="eManager — Home">◩ <b>eManager</b></button><div class="rp-hright"><span class="viewAsSlot"></span><span>ⓔⓜ &nbsp; Backend Console</span></div></header>
 <aside><div class="back" id="backHome">Back to Home</div><div class="section">Quick Links</div><div class="nav">Sales by Region (Classic)</div><div class="nav">Sales by Region (Premium)</div><div class="section">Settings</div><div class="nav" data-page="Card Settings">Card Settings</div><div class="nav" data-page="Report Data Settings">Report Data Settings</div><div class="nav" data-page="Announcement Management">Announcement Management</div><div class="nav" data-page="Source Type Settings">Source Type Settings</div><div class="nav" data-page="Report Path Settings">Report Path Settings</div><div class="nav" data-page="KPI Settings">KPI Settings</div><div class="nav" data-page="Hierarchy Type Settings">Hierarchy Type Settings</div><div class="nav" data-page="Hierarchy Settings">Hierarchy Settings</div><div class="nav" data-page="Currency Settings">Currency Settings</div><div class="nav" data-page="Region Currency Settings">Region Currency Settings</div><div class="section">Operations</div><div class="nav" data-page="etlJobs">ETL Jobs</div><div class="section">Administration</div><div class="nav active" data-page="logs">Log Viewer</div><div class="nav" data-page="actionTypes">Action Type Settings</div><div class="nav" data-page="exports">Async Export Task Management</div><div class="nav hidden" data-page="systemAdmins">System Admin Management</div><div class="nav hidden" data-page="functionPermissions">Function Permission Settings</div></aside>
@@ -853,7 +856,7 @@ render(){
  this.host.innerHTML='<div class="rp-picker-toolbar">'+this.rolesBar()+
   (copy?'<div class="rp-copy-row">'+copy+'</div>':'')+
   (grantCopy?this.grantCopyReview():this.requestCopyFeedback())+
-  '<div class="rp-row rp-selected-row"><button type="button" class="primary rp-sm" style="position:fixed;bottom:20px;left:20px;z-index:30" data-a="open-list" aria-haspopup="dialog">'+this.listLabel+' ('+this.list.length+')</button>'+reportTagLegend(this.host.id+'-tag-legend')+'</div></div>'+
+  '<div class="rp-row rp-selected-row"><button type="button" class="primary rp-sm rp-selected-trigger" data-a="open-list" aria-haspopup="dialog">'+this.listLabel+' ('+this.list.length+')</button>'+reportTagLegend(this.host.id+'-tag-legend')+'</div></div>'+
   this.cards()+(this.editing
    ?'<dialog class="rp-picker-dialog" aria-label="Dimension Access"><div class="rp-picker-workspace"><div>'+this.panel()+'</div></div></dialog>'
    :this.listOpen
