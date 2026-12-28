@@ -108,8 +108,8 @@
 .rp-selected-row .rp-selected-trigger:focus-visible{outline:2px solid #f6c445;outline-offset:2px}
 #homeCards li[data-home-parent]{padding-inline-start:26px;background:#f1f3f5}
 .home-group-toggle{margin-inline-start:auto;border:0;background:transparent;color:#315675;font-weight:700;cursor:pointer}
-</style></head><body>
-<header><button type="button" class="home-link" aria-label="eManager — Home">◩ <b>eManager</b></button><div class="rp-hright"><span class="viewAsSlot"></span><span>ⓔⓜ &nbsp; Backend Console</span><time id="pocBuildTime" datetime="2026-12-28T03:08:30.312Z" style="font-size:12px;color:#dbeafe;white-space:nowrap">Updated 2026/12/28 11:08:30 (UTC+8)</time></div></header>
+ .hier-settings .rp-dialog{width:min(98vw,1800px);max-width:98vw}.hier-settings .rp-mhead{background:white;color:#172a4c;border-bottom:1px solid #d8e2f1}.hier-settings .rp-mx{color:#172a4c;background:white}.hier-settings .rp-mfoot:empty{display:none}.hier-section{margin-bottom:12px;border:1px solid #d8e2f1}.hier-section h3{margin:0;padding:9px 12px;background:#f0f4fc;color:#1c386d;font-size:13px}.hier-section-body{padding:12px}.hier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.hier-grid label{display:block;font-weight:600}.hier-grid input,.hier-grid select{display:block;width:100%;margin-top:5px;padding:7px 9px;border:1px solid #cbd9f0;border-radius:3px;background:white;color:#172a4c}.hier-source{position:relative}.hier-options{position:absolute;z-index:2;top:100%;width:100%;max-height:230px;overflow:auto;background:white;border:1px solid #cbd9f0;box-shadow:0 4px 10px #0e1c3820}.hier-options button{display:block;width:100%;text-align:left;border:0;font-weight:400}.hier-options button:hover,.hier-options button:focus{background:#e6edfc}.hier-source-row{display:block;margin-top:8px}.hier-toolbar{margin:4px 0 16px}.hier-toolbar [type=color]{vertical-align:middle}.hier-settings [draggable]{cursor:grab}.hier-settings td input:not([type=checkbox]):not([type=color]){width:100%;min-width:110px}.hier-settings .table-wrap{max-width:100%}@media(max-width:760px){.hier-grid{grid-template-columns:1fr}}</style></head><body>
+<header><button type="button" class="home-link" aria-label="eManager — Home">◩ <b>eManager</b></button><div class="rp-hright"><span class="viewAsSlot"></span><span>ⓔⓜ &nbsp; Backend Console</span><time id="pocBuildTime" datetime="2026-12-28T03:28:01.171Z" style="font-size:12px;color:#dbeafe;white-space:nowrap">Updated 2026/12/28 11:28:01 (UTC+8)</time></div></header>
 <aside><div class="back" id="backHome">Back to Home</div><div class="section">Quick Links</div><div class="nav">Sales by Region (Classic)</div><div class="nav">Sales by Region (Premium)</div><div class="section">Settings</div><div class="nav" data-page="Card Settings">Card Settings</div><div class="nav" data-page="Report Data Settings">Report Data Settings</div><div class="nav" data-page="Announcement Management">Announcement Management</div><div class="nav" data-page="Source Type Settings">Source Type Settings</div><div class="nav" data-page="Report Path Settings">Report Path Settings</div><div class="nav" data-page="KPI Settings">KPI Settings</div><div class="nav" data-page="Hierarchy Type Settings">Hierarchy Type Settings</div><div class="nav" data-page="Hierarchy Settings">Hierarchy Settings</div><div class="nav" data-page="Currency Settings">Currency Settings</div><div class="nav" data-page="Region Currency Settings">Region Currency Settings</div><div class="section">Operations</div><div class="nav" data-page="etlJobs">ETL Jobs</div><div class="section">Administration</div><div class="nav active" data-page="logs">Log Viewer</div><div class="nav" data-page="actionTypes">Action Type Settings</div><div class="nav" data-page="exports">Async Export Task Management</div><div class="nav hidden" data-page="systemAdmins">System Admin Management</div><div class="nav hidden" data-page="functionPermissions">Function Permission Settings</div></aside>
 <div id="consoleView"><main><h2 id="title">Log Viewer</h2>
 <section id="actionTypes" class="hidden"><div id="actionTypeBody"></div></section><section id="logs"><form id="logFilters" class="panel"><details class="help-panel"><summary><span>Operation Log Rules</span><span class="help-panel-toggle" aria-hidden="true"><span class="help-panel-show">Show</span><span class="help-panel-hide">Hide</span><span class="help-panel-chevron"></span></span></summary><div class="notice"><strong>eManager Operation Log</strong> keeps VIEW_REPORT entries long term. Retention is configurable for other action types and defaults to one year for other operation logs and one year for HTTP error logs. eManager records DOWNLOAD_REQUEST, and the reporting platform handles downloads by Task ID. Log export is unavailable in this simulation.</div></details><div class="filters">
@@ -1699,7 +1699,148 @@ let RDS=[
  {id:'rd3',name:'Region Procurement Scorecard',card:'Procurement & CE',parent:'',owner:O7,type:'Power BI Report',ws:'PowerManager_Procurement',pbi:'Region Procurement Scorecard',no:'42707',funcId:'',linkBy:'ReportNo',remark:'',status:'Enabled'},
  {id:'rd4',name:'Monthly P&L Reports',card:'Finance',parent:'',owner:O3,type:'Standard',ws:'',pbi:'',no:'',funcId:'',linkBy:'ReportNo',remark:'',status:'Enabled'}
 ];
+RDS.push(...['reg','prd','sec'].map(id=>({id,name:RMAP[id].name,card:'Daily Sales Flash',type:'Standard',status:'Enabled',owner:RMAP[id].owners[0]})));
 let rdsSeq=RDS.length;
+const hierarchyModes={Manual:'Manual (request on this report)',Fixed:'Fixed (use another report level, no request)',Mutual:'Mutual (request + share from other report levels)'};
+const hierarchyGroups=new Map();
+let hierarchyGroupSeq=0;
+function getHierarchyGroups(report){
+ if(!hierarchyGroups.has(report.id)){
+  const sample=report.id==='reg'?[
+   ['Entity','Entity + All',85,0,['AAU','ACL Direct','ACN','Advanixs(RMA)','Adveco','Africa','Argentina','Aures_AU']],
+   ['Prod','Pg + Pd + Prod Group + All',125,0,['IoT','Embedded','Automation']],
+   ['Region','Region + Region Group + All',20,2,REG],
+   ['Sector','Sector + SubSector + Sector Group + MasterSector + All',57,0,['Manufacturing','Medical','Retail']]
+  ]:(RMAP[report.id]?.dims||[]).map(dim=>[dim.n,dim.n,dim.v?.length||0,0,dim.v||[]]);
+  hierarchyGroups.set(report.id,sample.map(([name,types,count,hidden,values])=>({
+   id:++hierarchyGroupSeq,name,types,count,hidden,column:'',mode:'Manual',sources:[],values
+  })));
+ }
+ return hierarchyGroups.get(report.id);
+}
+function hierarchySourceChoices(report){
+ const reports=new Map([...Object.values(RMAP).filter(entry=>entry.dims?.length).map(entry=>[entry.id,entry]),...RDS.map(entry=>[entry.id,entry])]);
+ return [...reports.values()].filter(entry=>entry.id!==report.id).flatMap(entry=>
+  getHierarchyGroups(entry).map((group,index)=>({
+   key:entry.id+':'+group.id,label:entry.name+(entry.no?' ('+entry.no+')':'')+' · Level '+(index+1)+' · '+group.name
+  })));
+}
+function openReportHierarchy(report){
+ const selected=new Set();
+ const w=dlgHtml('Hierarchy - '+report.name,'<div data-hierarchy-list></div>','');
+ w.classList.add('hier-settings');
+ const host=w.querySelector('[data-hierarchy-list]');
+ const rows=getHierarchyGroups(report);
+ const render=()=>{
+  host.innerHTML='<div class="hier-toolbar"><button class="primary" data-create>Create</button> <button class="danger" data-delete'+(selected.size?'':' disabled')+'>Delete</button></div>'+
+   '<div class="table-wrap"><table><thead><tr><th><input type="checkbox" data-all aria-label="Select all groups"'+(rows.length&&rows.every(g=>selected.has(g.id))?' checked':'')+'></th><th></th><th>Group Name</th><th>Hierarchy Type</th><th>Hierarchies</th><th>Access Mode</th><th>Display Order<br><small>Drag to reorder</small></th></tr></thead><tbody>'+
+   rows.map((g,i)=>'<tr data-group="'+g.id+'"><td><input type="checkbox" data-select="'+g.id+'" aria-label="Select '+esc(g.name)+'"'+(selected.has(g.id)?' checked':'')+'></td><td><button class="rp-sm" data-edit="'+g.id+'">Edit</button></td><td><b>'+esc(g.name)+'</b></td><td>'+esc(g.types||'—')+'</td><td>'+g.count+(g.hidden?' <small>('+g.hidden+' hidden)</small>':'')+'</td><td>'+esc(g.mode)+'</td><td><span draggable="true" data-drag="'+g.id+'" title="Drag to reorder">⠿</span> '+(i+1)+'</td></tr>').join('')+'</tbody></table></div>';
+  host.querySelector('[data-create]').onclick=()=>editReportHierarchyGroup(report,null,render);
+  host.querySelector('[data-delete]').onclick=()=>askDialog('Delete Hierarchy Groups','Delete the selected groups?','Delete',()=>{
+   for(let i=rows.length-1;i>=0;i--)if(selected.has(rows[i].id))rows.splice(i,1);
+   selected.clear();render();
+  });
+  host.querySelector('[data-all]').onchange=e=>{selected.clear();if(e.target.checked)rows.forEach(g=>selected.add(g.id));render()};
+  host.querySelectorAll('[data-select]').forEach(box=>box.onchange=()=>{
+   const id=+box.dataset.select;if(box.checked)selected.add(id);else selected.delete(id);render();
+  });
+  host.querySelectorAll('[data-edit]').forEach(button=>button.onclick=()=>editReportHierarchyGroup(report,rows.find(g=>g.id===+button.dataset.edit),render));
+  host.querySelectorAll('[data-drag]').forEach(handle=>handle.ondragstart=e=>e.dataTransfer.setData('text/plain',handle.dataset.drag));
+  host.querySelectorAll('[data-group]').forEach(row=>{
+   row.ondragover=e=>e.preventDefault();
+   row.ondrop=e=>{
+    e.preventDefault();
+    const from=rows.findIndex(g=>g.id===+e.dataTransfer.getData('text/plain')),to=rows.findIndex(g=>g.id===+row.dataset.group);
+    if(from<0||to<0||from===to)return;
+    rows.splice(to,0,rows.splice(from,1)[0]);render();
+   };
+  });
+ };
+ w.querySelector('[data-x]').textContent='Close';
+ render();
+}
+function editReportHierarchyGroup(report,group,onSave){
+ const draft=structuredClone(group||{name:'',types:'',column:'',count:0,hidden:0,mode:'Manual',sources:[],values:[]});
+ const candidates=hierarchySourceChoices(report);
+ const section=(name,body)=>'<section class="hier-section"><h3>'+name+'</h3><div class="hier-section-body">'+body+'</div></section>';
+ const body=section('Basic Setting','<div class="hier-grid"><label>Group Name<input data-name value="'+esc(draft.name)+'"></label><label>Data Column<select data-column><option value="">-- Not used (nodes come from the Hierarchy list below) --</option>'+[...new Set([draft.column,...getHierarchyGroups(report).map(g=>g.name)].filter(Boolean))].map(name=>'<option'+(name===draft.column?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label></div>')+
+  section('Access Setting','<div class="hier-grid"><label>Access Mode<select data-mode>'+Object.entries(hierarchyModes).map(([key,label])=>'<option value="'+key+'"'+(key===draft.mode?' selected':'')+'>'+label+'</option>').join('')+'</select></label><div data-source-control class="hier-source hidden"><label for="hierarchy-source-input" data-source-label></label><input id="hierarchy-source-input" data-search placeholder="Type to search a report / level..." autocomplete="off"><div class="hier-options hidden" data-options></div></div></div><div data-sources></div>')+
+  section('Hierarchy Setting','<div class="hier-toolbar"><label>Hierarchy Type <select data-type><option value="">-- Select Hierarchy Type --</option>'+[...new Set([draft.name,'Entity','Region','Prod','Sector','SBU','All'].filter(Boolean))].map(type=>'<option>'+esc(type)+'</option>').join('')+'</select></label> <label>Background Color <input type="color" value="#ffffff" data-bg></label> <label>Font Color <input type="color" value="#000000" data-fg></label> <button data-import>Import All</button> <button data-add> Select Manually</button></div><div data-nodes></div>')+
+  '<p class="rp-err hidden" data-error role="alert"></p>';
+ const w=dlgHtml(group?'Edit Report Hierarchy Group':'Create Report Hierarchy Group',body,'');
+ w.classList.add('hier-settings');
+ const q=selector=>w.querySelector(selector);
+ const head=q('.rp-mhead');
+ head.insertAdjacentHTML('beforeend','<div class="hier-head-actions"><button data-cancel>Cancel</button> <button class="primary" data-save>Save</button></div>');
+ q('[data-x]').remove();q('[data-cancel]').onclick=()=>w.remove();
+ const mode=q('[data-mode]'),search=q('[data-search]'),options=q('[data-options]');
+ const error=message=>{q('[data-error]').textContent=message;q('[data-error]').classList.toggle('hidden',!message)};
+ const labels=()=>new Map(candidates.map(item=>[item.key,item.label]));
+ function renderSources(){
+  const manual=mode.value==='Manual';
+  q('[data-source-control]').classList.toggle('hidden',manual);
+  q('[data-source-label]').textContent=mode.value==='Fixed'?'Source Level (one)':'Add Source Level';
+  const sourceList=q('[data-sources]');
+  sourceList.innerHTML=manual?'':draft.sources.length?draft.sources.map((key,i)=>'<div class="hier-source-row">'+esc(labels().get(key)||key)+' <button class="rp-sm" data-remove-source="'+i+'" aria-label="Remove source">×</button></div>').join(''):'<p class="muted">No source level selected yet.</p>';
+  sourceList.querySelectorAll('[data-remove-source]').forEach(button=>button.onclick=()=>{draft.sources.splice(+button.dataset.removeSource,1);renderSources()});
+ }
+ function renderOptions(){
+  const term=search.value.trim().toLowerCase();
+  const matches=candidates.filter(item=>!draft.sources.includes(item.key)&&item.label.toLowerCase().includes(term));
+  options.innerHTML=matches.length?matches.map(item=>'<button type="button" data-source-key="'+esc(item.key)+'">'+esc(item.label)+'</button>').join(''):'<p class="muted">No matching report levels.</p>';
+  options.classList.remove('hidden');
+ }
+ search.onfocus=renderOptions;search.oninput=renderOptions;
+ search.onkeydown=e=>{if(e.key==='Escape')options.classList.add('hidden');if(e.key==='ArrowDown'){e.preventDefault();options.querySelector('button')?.focus()}};
+ options.onclick=e=>{
+  const button=e.target.closest('[data-source-key]');if(!button)return;
+  if(mode.value==='Fixed')draft.sources=[button.dataset.sourceKey];else draft.sources.push(button.dataset.sourceKey);
+  search.value='';options.classList.add('hidden');renderSources();error('');
+ };
+ w.addEventListener('click',e=>{if(!e.target.closest('[data-source-control]'))options.classList.add('hidden')});
+ mode.onchange=()=>{draft.sources=mode.value==='Manual'?[]:mode.value==='Fixed'?draft.sources.slice(0,1):draft.sources;search.value='';options.classList.add('hidden');renderSources();error('')};
+ const nodes=(draft.nodes||draft.values.map(value=>({type:draft.name,value,displayName:value,shortName:'',bg:'#ffffff',fg:'#000000',visible:true})));
+ function renderNodes(){
+  const host=q('[data-nodes]');
+  host.innerHTML='<div class="table-wrap"><table><thead><tr>'+['Type','Hierarchy','Display Name','Short Name','Background Color','Font Color','Order','Display','Action'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+nodes.map((node,i)=>'<tr data-node="'+i+'"><td>'+esc(node.type)+'</td><td>'+esc(node.value)+'</td><td><input aria-label="Display Name" data-node-field="displayName" value="'+esc(node.displayName)+'"></td><td><input aria-label="Short Name" data-node-field="shortName" value="'+esc(node.shortName)+'"></td><td><input type="color" aria-label="Background Color" data-node-field="bg" value="'+esc(node.bg)+'"></td><td><input type="color" aria-label="Font Color" data-node-field="fg" value="'+esc(node.fg)+'"></td><td>'+(i+1)+'</td><td><input type="checkbox" aria-label="Display" data-node-field="visible"'+(node.visible?' checked':'')+'></td><td><button class="danger rp-sm" data-remove-node="'+i+'">Delete</button></td></tr>').join('')+'</tbody></table></div>';
+  host.oninput=e=>{const input=e.target;if(input.dataset.nodeField)nodes[+input.closest('[data-node]').dataset.node][input.dataset.nodeField]=input.type==='checkbox'?input.checked:input.value};
+  host.querySelectorAll('[data-remove-node]').forEach(button=>button.onclick=()=>{nodes.splice(+button.dataset.removeNode,1);renderNodes()});
+ }
+ function addNodes(type,values){
+  values.filter(value=>!nodes.some(node=>node.type===type&&node.value===value)).forEach(value=>nodes.push({type,value,displayName:value,shortName:'',bg:q('[data-bg]').value,fg:q('[data-fg]').value,visible:true}));
+  renderNodes();
+ }
+ function nodeOptions(){
+  const type=q('[data-type]').value;
+  if(!type){error('Select a Hierarchy Type first.');return null}
+  const values=type==='All'?['Report ALL']:getHierarchyGroups(report).find(g=>g.name===type)?.values||[...new Set(Object.values(RMAP).flatMap(r=>(r.dims||[]).filter(d=>d.n===type).flatMap(d=>d.v||[])))];
+  if(!values.length){error('No demo values available for this hierarchy type.');return null}
+  error('');return {type,values};
+ }
+ q('[data-import]').onclick=()=>{const result=nodeOptions();if(result)addNodes(result.type,result.values)};
+ q('[data-add]').onclick=()=>{
+  const result=nodeOptions();if(!result)return;
+  const picker=dlgHtml('Select Hierarchy Values',result.values.map(value=>'<label class="hier-source-row"><input type="checkbox" value="'+esc(value)+'"> '+esc(value)+'</label>').join(''),'<button class="primary" data-apply>Add</button>');
+  picker.querySelector('[data-apply]').onclick=()=>{addNodes(result.type,[...picker.querySelectorAll('input:checked')].map(box=>box.value));picker.remove()};
+ };
+ q('[data-save]').onclick=()=>{
+  const name=q('[data-name]').value.trim();
+  if(!name){error('Enter a Group Name.');return}
+  if(mode.value!=='Manual'&&!draft.sources.length){error('Select a source level.');return}
+  const rows=getHierarchyGroups(report);
+  if(rows.some(row=>row!==group&&row.name.toLowerCase()===name.toLowerCase())){error('Group Name already exists.');return}
+  const ids=new Set(candidates.map(item=>item.key));
+  if(mode.value!=='Manual'&&draft.sources.some(key=>!ids.has(key))){error('Select an available source level.');return}
+  const originalCount=draft.count-draft.values.length;
+  const saved={...draft,id:draft.id||++hierarchyGroupSeq,name,column:q('[data-column]').value,mode:mode.value,
+   types:[...new Set([...draft.types.split(' + ').filter(Boolean),...nodes.map(node=>node.type)])].join(' + '),
+   count:originalCount+nodes.length,hidden:draft.hidden-(draft.nodes||[]).filter(node=>!node.visible).length+nodes.filter(node=>!node.visible).length,values:nodes.map(node=>node.value),nodes};
+  if(group)Object.assign(group,saved);else rows.push(saved);
+  w.remove();onSave();
+ };
+ renderSources();renderNodes();
+}
+
 function rdsLink(r){
  if(r.type!=='Power BI Report')return '';
  const result=rdsResolve(r);
@@ -1708,7 +1849,8 @@ function rdsLink(r){
   ?PM_BASE+'EmbeddedReport?funcId='+result.funcId
   :PM_BASE+'_PowerBIReport?reportNo='+result.no;
 }
-function renderRds(){$('rdsRows').innerHTML=RDS.map(r=>{const pbi=r.type==='Power BI Report',url=rdsLink(r),funcId=pbi?rdsResolve(r).funcId:'';return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.card)+'</td><td>'+esc(r.type)+'</td><td>'+(pbi?'<span class="rp-bd '+(r.linkBy==='FuncId'?'add':'')+'">'+(r.linkBy==='FuncId'?'Full Page':'Report Only')+'</span>':'<span class="muted">—</span>')+'</td><td>'+esc(pbi?r.no:'—')+'</td><td class="rds-tag '+(pbi&&r.linkBy!=='FuncId'?'rds-dim':'')+'">'+esc(funcId||'—')+'</td><td><span class="rp-bd '+(r.status==='Enabled'?'ok':'')+'">'+esc(r.status)+'</span></td><td><button class="rp-sm" data-e="'+r.id+'">Edit</button> <button class="rp-sm danger" data-rds-delete="'+r.id+'">Delete</button>'+(url?' <button class="rp-sm" data-open="'+r.id+'">Open</button>':'')+'</td></tr>'}).join('');$('rdsRows').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>rdsDialog(b.dataset.e));$('rdsRows').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>window.open(rdsLink(RDS.find(x=>x.id===b.dataset.open)),'_blank','noopener'));
+function renderRds(){$('rdsRows').innerHTML=RDS.map(r=>{const pbi=r.type==='Power BI Report',url=rdsLink(r),funcId=pbi?rdsResolve(r).funcId:'';return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.card)+'</td><td>'+esc(r.type)+'</td><td>'+(pbi?'<span class="rp-bd '+(r.linkBy==='FuncId'?'add':'')+'">'+(r.linkBy==='FuncId'?'Full Page':'Report Only')+'</span>':'<span class="muted">—</span>')+'</td><td>'+esc(pbi?r.no:'—')+'</td><td class="rds-tag '+(pbi&&r.linkBy!=='FuncId'?'rds-dim':'')+'">'+esc(funcId||'—')+'</td><td><span class="rp-bd '+(r.status==='Enabled'?'ok':'')+'">'+esc(r.status)+'</span></td><td><button class="rp-sm" data-e="'+r.id+'">Edit</button> <button class="rp-sm" data-hierarchy="'+r.id+'">Hierarchy</button> <button class="rp-sm danger" data-rds-delete="'+r.id+'">Delete</button>'+(url?' <button class="rp-sm" data-open="'+r.id+'">Open</button>':'')+'</td></tr>'}).join('');$('rdsRows').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>rdsDialog(b.dataset.e));$('rdsRows').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>window.open(rdsLink(RDS.find(x=>x.id===b.dataset.open)),'_blank','noopener'));
+ $('rdsRows').querySelectorAll('[data-hierarchy]').forEach(button=>button.onclick=()=>openReportHierarchy(RDS.find(report=>report.id===button.dataset.hierarchy)));
  $('rdsRows').querySelectorAll('[data-rds-delete]').forEach(button=>button.onclick=()=>{
   const row=RDS.find(r=>r.id===button.dataset.rdsDelete);
   askDialog('Delete Report Data','Delete '+row.name+' from the POC settings?','Delete',()=>{
